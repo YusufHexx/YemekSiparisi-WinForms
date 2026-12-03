@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\YemekSiparis.Domain\YemekSiparis.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

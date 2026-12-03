@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="YemekSiparis.Business/YemekSiparis.Business.csproj" />
+  <Project Path="YemekSiparis.Data/YemekSiparis.Data.csproj" />
+  <Project Path="YemekSiparis.Domain/YemekSiparis.Domain.csproj" />
   <Project Path="YemekSiparis.UI/YemekSiparis.UI.csproj" />
 </Solution>

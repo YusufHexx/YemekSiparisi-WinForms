@@ -14,4 +14,9 @@
     <PackageReference Include="DevExpress.Win.Design" Version="26.1.*" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\YemekSiparis.Business\YemekSiparis.Business.csproj" />
+    <ProjectReference Include="..\YemekSiparis.Domain\YemekSiparis.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
