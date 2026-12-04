@@ -27,24 +27,6 @@ namespace YemekSiparis.Domain.Entities
         public string Email { get; set; } = string.Empty;
         public string ParolaHash { get; set; } = string.Empty;
 
-        public abstract string Rol { get; }
-    }
-
-    public class Customer : User
-    {
-        public override string Rol => "Müşteri";
-        public ICollection<Address> Addresses { get; set; } = new List<Address>();
-        public ICollection<Order> Orders { get; set; } = new List<Order>();
-    }
-
-    public class Courier : User
-    {
-        public override string Rol => "Restoran Sahibi";
-        public ICollection<Restaurant> Restaurants { get; set; } = new List<Restaurant>();
-    }
-
-    public class Admin : User
-    {
-        public override string Rol => "Yönetici";
+        public abstract string Rol { get; } //Çok biçimlilik yaptık, her alt sınıf kendi rolünü bildirir.
     }
 }
