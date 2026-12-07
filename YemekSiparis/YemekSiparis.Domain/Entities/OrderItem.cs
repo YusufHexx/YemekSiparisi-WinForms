@@ -16,7 +16,7 @@ namespace YemekSiparis.Domain.Entities
         public decimal BirimFiyat { get; private set; }
         public decimal AraToplam => Adet * BirimFiyat;
 
-        private OrderItem() { } //EF Core için
+        private OrderItem() { } //EF core için
 
         public OrderItem(MenuItem menuItem, int adet)
         {
