@@ -1,4 +1,6 @@
-﻿namespace YemekSiparis.UI
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace YemekSiparis.UI
 {
     internal static class Program
     {
@@ -8,8 +10,11 @@
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
+
+            using var db = YemekSiparis.Data.AppDbContextFactory.Create();
+            db.Database.Migrate();
+            YemekSiparis.Data.DbSeeder.Seed(db);
+
             ApplicationConfiguration.Initialize();
 
 

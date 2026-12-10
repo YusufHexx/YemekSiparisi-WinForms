@@ -12,10 +12,15 @@
 
   <ItemGroup>
     <PackageReference Include="DevExpress.Win.Design" Version="26.1.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.34">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\YemekSiparis.Business\YemekSiparis.Business.csproj" />
+    <ProjectReference Include="..\YemekSiparis.Data\YemekSiparis.Data.csproj" />
     <ProjectReference Include="..\YemekSiparis.Domain\YemekSiparis.Domain.csproj" />
   </ItemGroup>
 
