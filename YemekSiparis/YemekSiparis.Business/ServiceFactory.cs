@@ -23,5 +23,11 @@ namespace YemekSiparis.Business
             var db = AppDbContextFactory.Create();
             return new OrderService(new OrderRepository(db), new Repository<MenuItem>(db), new Repository<Address>(db), new Repository<Payment>(db));
         }
+
+        public static CatalogService CreateCatalogService()
+        {
+            var db = AppDbContextFactory.Create();
+            return new CatalogService(new Repository<Restaurant>(db), new MenuItemRepository(db));
+        }
     }
 }
