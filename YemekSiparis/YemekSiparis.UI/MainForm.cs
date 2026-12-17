@@ -2,9 +2,9 @@
 
 namespace YemekSiparis.UI
 {
-    public partial class Form1 : FluentDesignForm
+    public partial class MainForm : FluentDesignForm
     {
-        public Form1()
+        public MainForm()
         {
             InitializeComponent();
         }

@@ -11,15 +11,18 @@ namespace YemekSiparis.UI
         [STAThread]
         static void Main()
         {
-
-            using var db = YemekSiparis.Data.AppDbContextFactory.Create();
-            db.Database.Migrate();
-            YemekSiparis.Data.DbSeeder.Seed(db);
-            
             ApplicationConfiguration.Initialize();
 
-
-            Application.Run(new Form1());
+            using (var db = YemekSiparis.Data.AppDbContextFactory.Create())
+            {
+                db.Database.Migrate();
+                YemekSiparis.Data.DbSeeder.Seed(db);
+            }
+            using (var login = new LoginForm())
+            {
+                if (login.ShowDialog() != DialogResult.OK) return;
+            }
+            Application.Run(new MainForm());
         }
     }
 }
