@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using YemekSiparis.Business.Services;
+using YemekSiparis.Data;
+using YemekSiparis.Data.Repositories;
+using YemekSiparis.Domain.Entities;
+
+namespace YemekSiparis.Business
+{
+    public static class ServiceFactory
+    {
+        public static AuthService CreateAuthService()
+        {
+            var db = AppDbContextFactory.Create();
+            return new AuthService(new UserRepository(db));
+        }
+
+        public static OrderService CreateOrderService()
+        {
+            var db = AppDbContextFactory.Create();
+            return new OrderService(new OrderRepository(db), new Repository<MenuItem>(db), new Repository<Address>(db), new Repository<Payment>(db));
+        }
+    }
+}

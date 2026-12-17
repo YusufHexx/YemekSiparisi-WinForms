@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DevExpress.XtraMap.Drawing.Direct2D11;
+using Microsoft.EntityFrameworkCore;
 
 namespace YemekSiparis.UI
 {
@@ -14,7 +15,7 @@ namespace YemekSiparis.UI
             using var db = YemekSiparis.Data.AppDbContextFactory.Create();
             db.Database.Migrate();
             YemekSiparis.Data.DbSeeder.Seed(db);
-
+            
             ApplicationConfiguration.Initialize();
 
 
