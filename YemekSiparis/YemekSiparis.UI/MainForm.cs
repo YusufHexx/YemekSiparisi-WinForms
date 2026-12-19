@@ -1,4 +1,6 @@
 ﻿using DevExpress.XtraBars.FluentDesignSystem;
+using DevExpress.XtraBars.Navigation;
+using YemekSiparis.Domain.Entities;
 
 namespace YemekSiparis.UI
 {
@@ -7,6 +9,44 @@ namespace YemekSiparis.UI
         public MainForm()
         {
             InitializeComponent();
+            var user = Session.CurrentUser!;
+            Text = $"Yemek Sipariş - {user.Ad} ({user.Rol})";
+            MenuKur(user);
+        }
+        private void MenuKur(User user)
+        {
+            accordionControl1.Elements.Clear();
+
+            switch (user)
+            {
+                case Customer:
+                    MenuOgesiEkle("Restoranlar", () => new RestaurantsPage());
+                    break;
+                case RestaurantOwner:
+                    break;
+                case Courier:
+                    break;
+                case Admin:
+                    break;
+            }
+
+            SayfaGoster(new RestaurantsPage());
+        }
+
+        private void MenuOgesiEkle(string baslik, Func<UserControl> sayfaUret)
+        {
+            var oge = new AccordionControlElement { Text = baslik, Style = ElementStyle.Item };
+            oge.Click += (_, _) => SayfaGoster(sayfaUret());
+            accordionControl1.Elements.Add(oge);
+        }
+
+        private void SayfaGoster(UserControl sayfa)
+        {
+            foreach (Control eski in fluentDesignFormContainer1.Controls)
+                eski.Dispose();
+            fluentDesignFormContainer1.Controls.Clear();
+            sayfa.Dock = DockStyle.Fill;
+            fluentDesignFormContainer1.Controls.Add(sayfa);
         }
     }
 }
