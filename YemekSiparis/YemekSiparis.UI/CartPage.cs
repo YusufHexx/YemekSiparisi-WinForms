@@ -21,7 +21,7 @@ namespace YemekSiparis.UI
     public class CartPage : XtraUserControl
     {
         private record CartRow(int Id, string Urun, int Adet, decimal Fiyat, decimal AraToplam);
-        private record AddressItem(int Id, string metin);
+        private record AddressItem(int Id, string Metin);
 
         private readonly GridControl _grid = new() { Dock = DockStyle.Fill };
         private readonly GridView _view;

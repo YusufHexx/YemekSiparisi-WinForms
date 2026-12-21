@@ -21,6 +21,8 @@ namespace YemekSiparis.UI
             {
                 case Customer:
                     MenuOgesiEkle("Restoranlar", () => new RestaurantsPage());
+                    MenuOgesiEkle("Sepetim", () => new CartPage());
+                    MenuOgesiEkle("Siparişlerim", () => new OrdersPage());
                     break;
                 case RestaurantOwner:
                     break;
