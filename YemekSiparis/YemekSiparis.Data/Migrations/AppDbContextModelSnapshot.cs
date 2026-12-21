@@ -112,6 +112,12 @@ namespace YemekSiparis.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("IndirimAciklama")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("IndirimTutari")
+                        .HasColumnType("REAL");
+
                     b.Property<int>("RestaurantId")
                         .HasColumnType("INTEGER");
 

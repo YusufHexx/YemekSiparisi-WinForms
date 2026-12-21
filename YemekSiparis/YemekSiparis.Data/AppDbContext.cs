@@ -69,8 +69,9 @@ namespace YemekSiparis.Data
                 e.Navigation(o => o.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
 
                 e.Property(o => o.Durum).HasConversion<string>().HasMaxLength(20);
-                e.Ignore(o => o.ToplamTutar); 
-            
+                e.Ignore(o => o.ToplamTutar);
+                e.Ignore(o => o.OdenecekTutar);
+
             });
 
             mb.Entity<OrderItem>(e => {

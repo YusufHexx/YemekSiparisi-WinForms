@@ -25,6 +25,16 @@ namespace YemekSiparis.Domain.Entities
         
         public DateTime Tarih { get; private set; }
         public OrderStatus Durum { get; private set; } = OrderStatus.Alindi;
+        public decimal IndirimTutari { get; private set; }
+        public string? IndirimAciklama { get; private set; }
+        public decimal OdenecekTutar => ToplamTutar - IndirimTutari;
+
+        public void IndirimUygula(string ad, decimal indirimTutari)
+        {
+            if (indirimTutari < 0 || indirimTutari > ToplamTutar) throw new ArgumentException("İndirim tutarı geçersiz.");
+            IndirimTutari = indirimTutari;
+            IndirimAciklama = ad;
+        }
 
         public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
         public decimal ToplamTutar => _items.Sum(i => i.AraToplam);

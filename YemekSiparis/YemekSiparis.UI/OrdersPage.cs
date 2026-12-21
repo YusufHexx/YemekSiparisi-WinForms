@@ -16,7 +16,7 @@ namespace YemekSiparis.UI
 {
     public class OrdersPage : XtraUserControl
     {
-        private record OrderRow(int Id, string Restoran, DateTime Tarih, string Durum, decimal Tutar);
+        private record OrderRow(int Id, string Restoran, DateTime Tarih, string Durum,decimal AraToplam, decimal Indirim, decimal Odenen);
         private record ItemRow(string Urun, int Adet, decimal BirimFiyat, decimal AraToplam);
 
         private readonly GridControl _orderGrid = new() { Dock = DockStyle.Fill };
@@ -79,13 +79,19 @@ namespace YemekSiparis.UI
             try
             {
                 _orders = await ServiceFactory.CreateOrderService().GetByCustomerAsync(Session.CurrentUser!.Id);
-                _orderGrid.DataSource = _orders.Select(o => new OrderRow(o.Id, o.Restaurant.Ad, o.Tarih, DurumMetni(o.Durum), o.ToplamTutar)).ToList();
+                _orderGrid.DataSource = _orders.Select(o => new OrderRow(o.Id, o.Restaurant.Ad, o.Tarih, DurumMetni(o.Durum), o.ToplamTutar, o.IndirimTutari,o.OdenecekTutar)).ToList();
 
                 _orderView.Columns["Id"].Caption = "Sipariş No";
                 _orderView.Columns["Tarih"].DisplayFormat.FormatType = FormatType.DateTime;
                 _orderView.Columns["Tarih"].DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
-                _orderView.Columns["Tutar"].DisplayFormat.FormatType = FormatType.Numeric;
-                _orderView.Columns["Tutar"].DisplayFormat.FormatString = "C2";
+                foreach (var kolon in new[] { "AraToplam", "Indirim", "Odenen" })
+                {
+                    _orderView.Columns[kolon].DisplayFormat.FormatType = FormatType.Numeric;
+                    _orderView.Columns[kolon].DisplayFormat.FormatString = "C2";
+                }
+                _orderView.Columns["AraToplam"].Caption = "Ara Toplam";
+                _orderView.Columns["Indirim"].Caption = "İndirim";
+                _orderView.Columns["Odenen"].Caption = "Ödenen Tutar";
                 _orderView.BestFitColumns();
                 KalemleriGoster();
             }

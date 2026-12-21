@@ -220,6 +220,10 @@ namespace YemekSiparis.UI
             {
                 XtraMessageBox.Show(ex.Message, "Sipariş verilemedi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show("Beklenmeyen hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
             finally
             {
                 _btnSiparis.Enabled = true;
