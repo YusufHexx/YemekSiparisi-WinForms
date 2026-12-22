@@ -19,5 +19,8 @@ namespace YemekSiparis.Data.Repositories
         public override async Task<List<Order>> GetAllAsync() => await WithDetails().OrderByDescending(o => o.Tarih).ToListAsync();
         public async Task<List<Order>> GetByCustomerAsync(int customerId) => await WithDetails().Where(o => o.CustomerId == customerId).OrderByDescending(o => o.Tarih).ToListAsync();
         public async Task<List<Order>> GetByRestaurantAsync(int restaurantId) => await WithDetails().Where(o => o.RestaurantId == restaurantId).OrderByDescending(o => o.Tarih).ToListAsync();
+        public async Task<List<Order>> GetByOwnerAsync(int ownerId) => await WithDetails().Where(o => o.Restaurant.OwnerId == ownerId).OrderByDescending(o => o.Tarih).ToListAsync();
+        public async Task<List<Order>> GetByCourierAsync(int courierId) =>await WithDetails().Where(o => o.CourierId == courierId).OrderByDescending(o => o.Tarih).ToListAsync();
+
     }
 }

@@ -10,5 +10,6 @@ namespace YemekSiparis.Domain.Interfaces
     public interface IMenuItemRepository : IRepository<MenuItem>
     {
         Task<List<MenuItem>> GetByRestaurantAsync(int restaurantId);
+        Task<List<MenuItem>> GetByOwnerAsync(int ownerId);
     }
 }
