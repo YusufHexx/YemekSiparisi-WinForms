@@ -21,7 +21,7 @@ namespace YemekSiparis.Business
         public static OrderService CreateOrderService()
         {
             var db = AppDbContextFactory.Create();
-            return new OrderService(new OrderRepository(db), new Repository<MenuItem>(db), new Repository<Address>(db), new Repository<Payment>(db));
+            return new OrderService(new OrderRepository(db), new Repository<MenuItem>(db), new Repository<Address>(db), new Repository<Payment>(db),new UserRepository(db));
         }
 
         public static CatalogService CreateCatalogService()
@@ -34,6 +34,12 @@ namespace YemekSiparis.Business
         {
             var db = AppDbContextFactory.Create();
             return new AddressService(new AddressRepository(db));
+        }
+
+        public static MenuManagementService CreateMenuManagementService()
+        {
+            var db = AppDbContextFactory.Create();
+            return new MenuManagementService(new MenuItemRepository(db), new Repository<Restaurant>(db), new Repository<Category>(db));
         }
     }
 }
