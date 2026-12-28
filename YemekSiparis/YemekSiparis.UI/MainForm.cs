@@ -6,6 +6,7 @@ namespace YemekSiparis.UI
 {
     public partial class MainForm : FluentDesignForm
     {
+        public bool LogoutRequested { get; private set; }
         public MainForm()
         {
             InitializeComponent();
@@ -36,6 +37,16 @@ namespace YemekSiparis.UI
             }
 
             SayfaGoster(new RestaurantsPage());
+
+            var cikis = new AccordionControlElement { Text = "Çıkış Yap", Style = ElementStyle.Item };
+            cikis.Click += (_, _) =>
+            {
+                Session.CurrentUser = null;
+                Session.Cart.Clear();
+                LogoutRequested = true;
+                Close();
+            };
+            accordionControl1.Elements.Add(cikis);
         }
 
         private void MenuOgesiEkle(string baslik, Func<UserControl> sayfaUret)

@@ -18,11 +18,21 @@ namespace YemekSiparis.UI
                 db.Database.Migrate();
                 YemekSiparis.Data.DbSeeder.Seed(db);
             }
-            using (var login = new LoginForm())
+            while (true)
             {
-                if (login.ShowDialog() != DialogResult.OK) return;
+                using (var login = new LoginForm())
+                {
+                    if (login.ShowDialog() != DialogResult.OK) return;
+                }
+
+                bool cikisYapildi;
+                using (var main = new MainForm())
+                {
+                    Application.Run(main);
+                    cikisYapildi = main.LogoutRequested;
+                }
+                if (!cikisYapildi) break;  
             }
-            Application.Run(new MainForm());
         }
     }
 }

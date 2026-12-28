@@ -19,6 +19,7 @@ namespace YemekSiparis.UI
         private readonly TextEdit _email = new();
         private readonly TextEdit _parola = new();
         private SimpleButton _btnGiris = new() { Text = "Giriş Yap" };
+        private readonly SimpleButton _btnKayit = new() { Text = "Kayıt Ol" };
 
         public LoginForm()
         {
@@ -26,7 +27,7 @@ namespace YemekSiparis.UI
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
-            ClientSize = new Size(360, 290);
+            ClientSize = new Size(360, 340);
             AcceptButton = _btnGiris;
 
             _email.Properties.NullValuePrompt = "E-posta";
@@ -51,10 +52,16 @@ namespace YemekSiparis.UI
             _email.SetBounds(30, 65, 300, 28);
             _parola.SetBounds(30, 105, 300, 28);
             _btnGiris.SetBounds(30, 150, 300, 36);
-            ipucu.SetBounds(30, 200, 300, 70);
+            _btnKayit.SetBounds(30, 192, 300, 32);
+            ipucu.SetBounds(30, 240, 300, 80);
 
-            Controls.AddRange(new Control[] { baslik, _email, _parola, _btnGiris, ipucu });
+            Controls.AddRange(new Control[] { baslik, _email, _parola, _btnGiris, _btnKayit, ipucu });
             _btnGiris.Click += async (_, _) => await GirisYapAsync();
+            _btnKayit.Click += (_, _) =>
+            {
+                using var f = new RegisterForm();
+                if (f.ShowDialog(this) == DialogResult.OK) _email.Text = f.Email;
+            };
         }
 
         private async Task GirisYapAsync()
