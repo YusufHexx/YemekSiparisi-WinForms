@@ -24,7 +24,7 @@ namespace YemekSiparis.Business.Services
         }
 
         public Task<List<MenuItem>> GetByOwnerAsync(int ownerId) => _menu.GetByOwnerAsync(ownerId);
-        public Task<List<Category>> GetCaregoriesAsync() => _categories.GetAllAsync();
+        public Task<List<Category>> GetCategoriesAsync() => _categories.GetAllAsync();
 
         public async Task<List<Restaurant>> GetOwnerRestaurantsAsync(int ownerId) => (await _restaurants.GetAllAsync()).Where(r => r.OwnerId == ownerId).ToList();
 

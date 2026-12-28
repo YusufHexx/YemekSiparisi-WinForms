@@ -25,8 +25,11 @@ namespace YemekSiparis.UI
                     MenuOgesiEkle("Siparişlerim", () => new OrdersPage());
                     break;
                 case RestaurantOwner:
+                    MenuOgesiEkle("Gelen Siparişler", () => new OwnerOrdersPage());
+                    MenuOgesiEkle("Menü Yönetimi", () => new MenuManagementPage());
                     break;
                 case Courier:
+                    MenuOgesiEkle("Teslimatlarım", () => new CourierPage());
                     break;
                 case Admin:
                     break;
