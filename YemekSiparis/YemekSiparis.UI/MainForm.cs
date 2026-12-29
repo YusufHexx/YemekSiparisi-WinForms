@@ -24,6 +24,7 @@ namespace YemekSiparis.UI
                     MenuOgesiEkle("Restoranlar", () => new RestaurantsPage());
                     MenuOgesiEkle("Sepetim", () => new CartPage());
                     MenuOgesiEkle("Siparişlerim", () => new OrdersPage());
+                    MenuOgesiEkle("Akıllı Arama", () => new AiSearchPage());
                     break;
                 case RestaurantOwner:
                     MenuOgesiEkle("Gelen Siparişler", () => new OwnerOrdersPage());

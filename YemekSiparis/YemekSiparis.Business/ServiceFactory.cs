@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using YemekSiparis.Business.AI;
 using YemekSiparis.Business.Services;
 using YemekSiparis.Data;
 using YemekSiparis.Data.Repositories;
 using YemekSiparis.Domain.Entities;
+using YemekSiparis.Domain.Interfaces;
 
 namespace YemekSiparis.Business
 {
@@ -46,6 +48,14 @@ namespace YemekSiparis.Business
         {
             var db = AppDbContextFactory.Create();
             return new AdminService(new OrderRepository(db), new UserRepository(db), new Repository<Restaurant>(db));
+        }
+
+        public static AiSearchService CreateAiSearchService(string? apiKey, string model)
+        {
+            var db = AppDbContextFactory.Create();
+            IQueryInterpreter yedek = new KeywordQueryInterpreter();
+            IQueryInterpreter birincil = string.IsNullOrWhiteSpace(apiKey) ? yedek : new GeminiQueryInterpreter(apiKey, model);
+            return new AiSearchService(birincil, yedek, new MenuItemRepository(db), new Repository<Category>(db));
         }
     }
 }
