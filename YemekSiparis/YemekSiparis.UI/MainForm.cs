@@ -33,6 +33,9 @@ namespace YemekSiparis.UI
                     MenuOgesiEkle("Teslimatlarım", () => new CourierPage());
                     break;
                 case Admin:
+                    MenuOgesiEkle("Genel Bakış", () => new AdminDashboardPage());
+                    MenuOgesiEkle("Tüm Siparişler", () => new AdminOrdersPage());
+                    MenuOgesiEkle("Kullanıcılar", () => new UsersPage());
                     break;
             }
 
