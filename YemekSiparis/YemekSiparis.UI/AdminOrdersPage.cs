@@ -4,10 +4,10 @@ using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using System;
-using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using YemekSiparis.Business;
 using YemekSiparis.Business.Services;
 using YemekSiparis.Domain.Enums;
@@ -35,12 +35,25 @@ namespace YemekSiparis.UI
         public AdminOrdersPage()
         {
             Dock = DockStyle.Fill;
+            BackColor = UiTheme.PageBg;
 
             _view = new GridView(_grid);
             _grid.MainView = _view;
-            _view.OptionsBehavior.Editable = false;
-            _view.OptionsView.ShowGroupPanel = false;
+            UiTheme.StyleGrid(_view);
             _view.OptionsView.ShowAutoFilterRow = true;
+
+            _view.RowCellStyle += (_, e) =>
+            {
+                if (e.Column.FieldName != "Durum") return;
+                e.Appearance.Font = UiTheme.FontBodyBold;
+                e.Appearance.ForeColor = e.CellValue?.ToString() switch
+                {
+                    "Teslim Edildi" => Color.FromArgb(40, 155, 75),
+                    "İptal" => UiTheme.DangerRed,
+                    "Hazırlanıyor" or "Yolda" => UiTheme.PrimaryOrange,
+                    _ => UiTheme.TextDark
+                };
+            };
 
             _durum.Properties.Items.AddRange(Durumlar.Select(OrdersPage.DurumMetni).ToArray());
             _durum.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
@@ -52,17 +65,41 @@ namespace YemekSiparis.UI
             _kurye.Properties.ShowHeader = false;
             _kurye.Properties.NullText = "Kurye seçin";
 
-            var ust = new PanelControl { Dock = DockStyle.Top, Height = 50 };
-            _btnYenile.SetBounds(10, 10, 90, 30);
-            _durum.SetBounds(120, 11, 150, 28);
-            _btnDurum.SetBounds(280, 10, 130, 30);
-            _kurye.SetBounds(440, 11, 200, 28);
-            _btnKurye.SetBounds(650, 10, 110, 30);
-            _btnExcel.SetBounds(770, 10, 120, 30);
-            ust.Controls.AddRange(new Control[] { _btnYenile, _durum, _btnDurum, _kurye, _btnKurye, _btnExcel });
+            var lblTitle = new LabelControl
+            {
+                Text = "Tüm Siparişler",
+                Font = UiTheme.FontTitle,
+                ForeColor = UiTheme.TextDark,
+                Dock = DockStyle.Top,
+                Padding = new Padding(2, 0, 0, 8)
+            };
 
-            Controls.Add(_grid);
-            Controls.Add(ust);
+            var toolbarCard = new PanelControl { Dock = DockStyle.Top, Height = 58, Padding = new Padding(10) };
+            UiTheme.StyleCard(toolbarCard);
+            _btnYenile.SetBounds(12, 12, 86, 34);
+            _durum.SetBounds(108, 14, 148, 30);
+            _btnDurum.SetBounds(264, 12, 134, 34);
+            _kurye.SetBounds(414, 14, 195, 30);
+            _btnKurye.SetBounds(618, 12, 108, 34);
+            _btnExcel.SetBounds(736, 12, 126, 34);
+
+            UiTheme.StyleSoftIconButton(_btnYenile);
+            UiTheme.StylePrimaryButton(_btnDurum);
+            UiTheme.StyleSoftIconButton(_btnKurye);
+            UiTheme.StyleSoftIconButton(_btnExcel);
+
+            toolbarCard.Controls.AddRange(new Control[] { _btnYenile, _durum, _btnDurum, _kurye, _btnKurye, _btnExcel });
+
+            var gridCard = new PanelControl { Dock = DockStyle.Fill, Padding = new Padding(10) };
+            UiTheme.StyleCard(gridCard);
+            gridCard.Controls.Add(_grid);
+
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12, BackColor = UiTheme.PageBg };
+
+            Controls.Add(gridCard);
+            Controls.Add(spacer);
+            Controls.Add(toolbarCard);
+            Controls.Add(lblTitle);
 
             _btnYenile.Click += async (_, _) => await YukleAsync();
             _btnDurum.Click += async (_, _) =>
@@ -112,7 +149,7 @@ namespace YemekSiparis.UI
                 }
 
                 var siparisler = await servis.GetAllAsync();
-                _grid.DataSource = siparisler.Select(o => new OrderRow(o.Id, o.Restaurant.Ad, o.Customer.Ad, o.Tarih,OrdersPage.DurumMetni(o.Durum), o.Courier?.Ad ?? "-",o.ToplamTutar, o.IndirimTutari, o.OdenecekTutar)).ToList();
+                _grid.DataSource = siparisler.Select(o => new OrderRow(o.Id, o.Restaurant.Ad, o.Customer.Ad, o.Tarih, OrdersPage.DurumMetni(o.Durum), o.Courier?.Ad ?? "-", o.ToplamTutar, o.IndirimTutari, o.OdenecekTutar)).ToList();
 
                 _view.Columns["Id"].Caption = "Sipariş No";
                 _view.Columns["Tarih"].DisplayFormat.FormatType = FormatType.DateTime;

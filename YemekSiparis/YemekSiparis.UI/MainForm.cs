@@ -127,7 +127,6 @@ namespace YemekSiparis.UI
             };
             accordionControl1.Elements.Add(cikis);
 
-            // Role göre ilk sayfayı aç
             if (ilkOge != null && ilkSayfaUretici != null)
             {
                 AktifOgeyiGuncelle(ilkOge);

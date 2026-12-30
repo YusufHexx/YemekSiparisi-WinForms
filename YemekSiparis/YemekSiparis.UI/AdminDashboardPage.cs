@@ -54,7 +54,6 @@ namespace YemekSiparis.UI
                 Location = new Point(2, 8)
             };
 
-            // Sağa yaslı buton grubu: ilk eklenen en sağda durur
             var butonlar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Right,

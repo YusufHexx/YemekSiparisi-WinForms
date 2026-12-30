@@ -61,7 +61,7 @@ namespace YemekSiparis.Business
         public static ReviewService CreateReviewService(string? apiKey = null, string? model = null)
         {
             var db = AppDbContextFactory.Create();
-            IReviewSummarizer? ozetleyici = string.IsNullOrWhiteSpace(apiKey) ? null : new GeminiReviewSummarizer(new GeminiClient(apiKey, model ?? "gemini-3.8-flash"));
+            IReviewSummarizer? ozetleyici = string.IsNullOrWhiteSpace(apiKey) ? null : new GeminiReviewSummarizer(new GeminiClient(apiKey, model ?? "gemini-3.5-flash-lite"));
             return new ReviewService(new ReviewRepository(db), new OrderRepository(db), new Repository<Restaurant>(db), ozetleyici);
         }
     }

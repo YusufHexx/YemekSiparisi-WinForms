@@ -26,7 +26,7 @@ namespace YemekSiparis.Business.AI
             {
                 Content = JsonContent.Create(govde)
             };
-            istek.Headers.Add("x-goog-api-key", _apiKey); 
+            istek.Headers.Add("x-goog-api-key", _apiKey);   
 
             try
             {

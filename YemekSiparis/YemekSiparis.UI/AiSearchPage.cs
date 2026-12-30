@@ -4,9 +4,10 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using YemekSiparis.Business;
 using YemekSiparis.Domain.Entities;
 using YemekSiparis.Domain.Exceptions;
@@ -29,34 +30,75 @@ namespace YemekSiparis.UI
         public AiSearchPage()
         {
             Dock = DockStyle.Fill;
+            BackColor = UiTheme.PageBg;
 
             _view = new GridView(_grid);
             _grid.MainView = _view;
-            _view.OptionsBehavior.Editable = false;
-            _view.OptionsView.ShowGroupPanel = false;
+            UiTheme.StyleGrid(_view);
 
             _sorgu.Properties.NullValuePrompt = "Ne yemek istersin? Örn: 100 TL altı acılı tavuk";
             _sorgu.Properties.NullValuePromptShowForEmptyValue = true;
             _sorgu.Properties.MaxLength = 200;
+            _sorgu.Properties.AutoHeight = false;
+            _sorgu.Font = UiTheme.FontBody;
+
             _adet.Properties.MinValue = 1;
             _adet.Properties.MaxValue = 50;
             _adet.Value = 1;
-            _ozet.Appearance.ForeColor = Color.Gray;
 
-            var ust = new PanelControl { Dock = DockStyle.Top, Height = 80 };
-            _sorgu.SetBounds(10, 10, 560, 28);
-            _btnAra.SetBounds(580, 8, 100, 32);
-            _ozet.SetBounds(10, 48, 900, 24);
-            ust.Controls.AddRange(new Control[] { _sorgu, _btnAra, _ozet });
+            _ozet.Appearance.ForeColor = UiTheme.TextMuted;
+            _ozet.Appearance.Font = UiTheme.FontSmall;
 
-            var alt = new PanelControl { Dock = DockStyle.Bottom, Height = 50 };
-            _adet.SetBounds(10, 12, 70, 28);
-            _btnEkle.SetBounds(90, 10, 140, 30);
+            var lblTitle = new LabelControl
+            {
+                Text = "Akıllı Arama",
+                Font = UiTheme.FontTitle,
+                ForeColor = UiTheme.TextDark,
+                Dock = DockStyle.Top,
+                Padding = new Padding(2, 0, 0, 8)
+            };
+
+            var searchCard = new PanelControl
+            {
+                Dock = DockStyle.Top,
+                Height = 96,
+                Margin = new Padding(0, 0, 0, 12),
+                Padding = new Padding(14)
+            };
+            UiTheme.StyleCard(searchCard);
+
+            _sorgu.SetBounds(14, 16, 560, 36);
+            _sorgu.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            _btnAra.SetBounds(586, 16, 110, 36);
+            _btnAra.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            UiTheme.StylePrimaryButton(_btnAra);
+            _ozet.SetBounds(14, 60, 680, 22);
+            _ozet.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            searchCard.Controls.AddRange(new Control[] { _sorgu, _btnAra, _ozet });
+
+            var gridCard = new PanelControl
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(10),
+                Margin = new Padding(0, 12, 0, 0)
+            };
+            UiTheme.StyleCard(gridCard);
+
+            var alt = new Panel { Dock = DockStyle.Bottom, Height = 50, Padding = new Padding(0, 8, 0, 0) };
+            _adet.SetBounds(0, 10, 72, 30);
+            _btnEkle.SetBounds(82, 8, 140, 34);
+            UiTheme.StylePrimaryButton(_btnEkle);
             alt.Controls.AddRange(new Control[] { _adet, _btnEkle });
 
-            Controls.Add(_grid);
-            Controls.Add(ust);
-            Controls.Add(alt);
+            gridCard.Controls.Add(_grid);
+            gridCard.Controls.Add(alt);
+
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12, BackColor = UiTheme.PageBg };
+
+            Controls.Add(gridCard);
+            Controls.Add(spacer);
+            Controls.Add(searchCard);
+            Controls.Add(lblTitle);
 
             _btnAra.Click += async (_, _) => await AraAsync();
             _sorgu.KeyDown += async (_, e) =>
@@ -83,7 +125,7 @@ namespace YemekSiparis.UI
                 _view.Columns["Fiyat"].DisplayFormat.FormatString = "C2";
                 _view.BestFitColumns();
 
-                _ozet.Text = $"{sonuc.Urunler.Count} sonuç  |  Yorumlayan: {sonuc.Yorumlayici}  |  {sonuc.Filtre.Ozet()}" + (sonuc.Uyari != null ? $"  |  {sonuc.Uyari}" : "");
+                _ozet.Text = $"{sonuc.Urunler.Count} sonuç  •  Yorumlayan: {sonuc.Yorumlayici}  •  {sonuc.Filtre.Ozet()}" + (sonuc.Uyari != null ? $"  •  {sonuc.Uyari}" : "");
             }
             catch (DogrulamaHatasiException ex)
             {

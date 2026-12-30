@@ -1,9 +1,8 @@
 ﻿using DevExpress.XtraEditors;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Drawing;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using YemekSiparis.Business;
 using YemekSiparis.Domain.Exceptions;
 
@@ -16,6 +15,7 @@ namespace YemekSiparis.UI
         private readonly TextEdit _parola = new();
         private readonly TextEdit _tekrar = new();
         private readonly SimpleButton _btnKaydet = new() { Text = "Kayıt Ol" };
+        private readonly SimpleButton _btnIptal = new() { Text = "Vazgeç", DialogResult = DialogResult.Cancel };
 
         public string Email => _email.Text.Trim().ToLower();
 
@@ -26,24 +26,59 @@ namespace YemekSiparis.UI
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(360, 290);
+            ClientSize = new Size(420, 420);
+            BackColor = UiTheme.CardBg;
             AcceptButton = _btnKaydet;
+            CancelButton = _btnIptal;
+
+            var lblTitle = new LabelControl
+            {
+                Text = "Hesap Oluştur",
+                Font = UiTheme.FontTitle,
+                ForeColor = UiTheme.TextDark,
+                Location = new Point(36, 28)
+            };
+            var lblSub = new LabelControl
+            {
+                Text = "Hızlıca sipariş vermek için bilgilerinizi girin",
+                Font = UiTheme.FontSmall,
+                ForeColor = UiTheme.TextMuted,
+                Location = new Point(38, 60)
+            };
 
             _ad.Properties.NullValuePrompt = "Ad Soyad";
-            _email.Properties.NullValuePrompt = "E-posta";
-            _parola.Properties.NullValuePrompt = "Parola (en az 6 karakter)";
-            _tekrar.Properties.NullValuePrompt = "Parola tekrar";
+            _email.Properties.NullValuePrompt = "ornek@mail.com";
+            _parola.Properties.NullValuePrompt = "En az 6 karakter";
+            _tekrar.Properties.NullValuePrompt = "Parolayı tekrar girin";
             foreach (var t in new[] { _ad, _email, _parola, _tekrar })
+            {
                 t.Properties.NullValuePromptShowForEmptyValue = true;
-            _parola.Properties.PasswordChar = '*';
-            _tekrar.Properties.PasswordChar = '*';
+                t.Properties.AutoHeight = false;
+                t.Font = UiTheme.FontBody;
+            }
+            _parola.Properties.PasswordChar = '•';
+            _tekrar.Properties.PasswordChar = '•';
 
-            _ad.SetBounds(30, 25, 300, 28);
-            _email.SetBounds(30, 65, 300, 28);
-            _parola.SetBounds(30, 105, 300, 28);
-            _tekrar.SetBounds(30, 145, 300, 28);
-            _btnKaydet.SetBounds(30, 195, 300, 36);
-            Controls.AddRange(new Control[] { _ad, _email, _parola, _tekrar, _btnKaydet });
+            int y = 96;
+            void Field(string label, Control ctrl)
+            {
+                Controls.Add(new LabelControl { Text = label, Font = UiTheme.FontBodyBold, ForeColor = UiTheme.TextDark, Location = new Point(36, y) });
+                ctrl.SetBounds(36, y + 20, 348, 34);
+                Controls.Add(ctrl);
+                y += 62;
+            }
+
+            Controls.AddRange(new Control[] { lblTitle, lblSub });
+            Field("Ad Soyad", _ad);
+            Field("E-posta", _email);
+            Field("Parola", _parola);
+            Field("Parola Tekrar", _tekrar);
+
+            _btnKaydet.SetBounds(36, y + 8, 224, 40);
+            _btnIptal.SetBounds(270, y + 8, 114, 40);
+            UiTheme.StylePrimaryButton(_btnKaydet);
+            UiTheme.StyleSoftIconButton(_btnIptal);
+            Controls.AddRange(new Control[] { _btnKaydet, _btnIptal });
 
             _btnKaydet.Click += async (_, _) => await KaydolAsync();
         }

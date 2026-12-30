@@ -6,7 +6,6 @@ namespace YemekSiparis.UI
 {
     public class CustomerHomePage : XtraUserControl
     {
-        // Örnek kampanya verisi (dilersen DB'den çekebilirsin)
         private record CampaignBanner(string Tag, string Title, string Subtitle, string Code, Color BgStart, Color BgEnd);
 
         private readonly List<CampaignBanner> _banners =
@@ -71,7 +70,6 @@ namespace YemekSiparis.UI
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             scrollHost.Controls.Add(root);
 
-            // 1. Karşılama Başlığı
             var headerPanel = new Panel { Height = 58, Dock = DockStyle.Top, BackColor = Color.Transparent };
             var lblWelcome = new LabelControl
             {
@@ -91,7 +89,6 @@ namespace YemekSiparis.UI
             headerPanel.Controls.Add(lblSub);
             root.Controls.Add(headerPanel);
 
-            // 2. Kampanya Slider Banner
             _bannerCard = new PanelControl
             {
                 Height = 190,
@@ -143,7 +140,6 @@ namespace YemekSiparis.UI
                 XtraMessageBox.Show($"İndirim kodu kopyalandı: {kod}", "Kampanya", MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
 
-            // Sağda Önceki / Sonraki okları
             var btnPrev = NavArrowButton("<", -1);
             var btnNext = NavArrowButton(">", 1);
             btnNext.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -154,7 +150,6 @@ namespace YemekSiparis.UI
             _bannerCard.Controls.AddRange([_lblTag, _lblBannerTitle, _lblBannerSub, _btnCopyCode, btnPrev, btnNext]);
             root.Controls.Add(_bannerCard);
 
-            // Slider nokta göstergeleri
             _dotsPanel = new FlowLayoutPanel
             {
                 Height = 22,
@@ -255,8 +250,6 @@ namespace YemekSiparis.UI
         {
             _bestSellersFlow.Controls.Clear();
 
-            // Burayı kendi DB/Business servisinden en çok satanları çekecek şekilde bağlayabilirsin.
-            // Şimdilik tasarımın hemen görünmesi için örnek ürünler eklendi:
             var ornekler = new[]
             {
                 ("Double Cheese Burger", "Burger House", 245.00m, 5),
@@ -293,7 +286,6 @@ namespace YemekSiparis.UI
                 e.Graphics.FillPath(bg, path);
                 e.Graphics.DrawPath(pen, path);
 
-                // Görseldeki daire yemek görseli (İstersen MenuItem.ImagePath ile Image.FromFile ver)
                 var circleRect = new Rectangle((card.Width - 116) / 2, 16, 116, 116);
                 UiTheme.DrawCircularImage(e.Graphics, null, circleRect, urunAdi.Substring(0, 1).ToUpperInvariant());
             };

@@ -52,7 +52,6 @@ namespace YemekSiparis.UI
             UiTheme.StyleGrid(_orderView);
             UiTheme.StyleGrid(_itemView);
 
-            // Durum sütunu renklendirme
             _orderView.RowCellStyle += (_, e) =>
             {
                 if (e.Column.FieldName != "Durum") return;

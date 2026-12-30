@@ -3,16 +3,14 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using System;
-using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using YemekSiparis.Business;
-using YemekSiparis.Business.Services;
 using YemekSiparis.Domain.Entities;
 using YemekSiparis.Domain.Enums;
 using YemekSiparis.Domain.Exceptions;
-
 
 namespace YemekSiparis.UI
 {
@@ -31,20 +29,53 @@ namespace YemekSiparis.UI
         public CourierPage()
         {
             Dock = DockStyle.Fill;
+            BackColor = UiTheme.PageBg;
 
             _view = new GridView(_grid);
             _grid.MainView = _view;
-            _view.OptionsBehavior.Editable = false;
-            _view.OptionsView.ShowGroupPanel = false;
+            UiTheme.StyleGrid(_view);
 
-            var ust = new PanelControl { Dock = DockStyle.Top, Height = 50 };
-            _btnYenile.SetBounds(10, 10, 90, 30);
-            _btnYolda.SetBounds(110, 10, 120, 30);
-            _btnTeslim.SetBounds(240, 10, 140, 30);
-            ust.Controls.AddRange(new Control[] { _btnYenile, _btnYolda, _btnTeslim });
+            _view.RowCellStyle += (_, e) =>
+            {
+                if (e.Column.FieldName != "Durum") return;
+                e.Appearance.Font = UiTheme.FontBodyBold;
+                e.Appearance.ForeColor = e.CellValue?.ToString() switch
+                {
+                    "Teslim Edildi" => Color.FromArgb(40, 155, 75),
+                    "İptal" => UiTheme.DangerRed,
+                    "Hazırlanıyor" or "Yolda" => UiTheme.PrimaryOrange,
+                    _ => UiTheme.TextDark
+                };
+            };
 
-            Controls.Add(_grid);
-            Controls.Add(ust);
+            var header = new Panel { Dock = DockStyle.Top, Height = 52, BackColor = UiTheme.PageBg };
+            var lblTitle = new LabelControl
+            {
+                Text = "Teslimatlarım",
+                Font = UiTheme.FontTitle,
+                ForeColor = UiTheme.TextDark,
+                Location = new Point(2, 8)
+            };
+
+            _btnYolda.SetBounds(header.Width - 364, 8, 118, 34);
+            _btnTeslim.SetBounds(header.Width - 238, 8, 136, 34);
+            _btnYenile.SetBounds(header.Width - 94, 8, 92, 34);
+
+            foreach (var b in new[] { _btnYolda, _btnTeslim, _btnYenile })
+                b.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+            UiTheme.StyleSoftIconButton(_btnYenile);
+            UiTheme.StyleSoftIconButton(_btnYolda);
+            UiTheme.StylePrimaryButton(_btnTeslim);
+
+            header.Controls.AddRange(new Control[] { lblTitle, _btnYolda, _btnTeslim, _btnYenile });
+
+            var gridCard = new PanelControl { Dock = DockStyle.Fill, Padding = new Padding(10) };
+            UiTheme.StyleCard(gridCard);
+            gridCard.Controls.Add(_grid);
+
+            Controls.Add(gridCard);
+            Controls.Add(header);
 
             _btnYenile.Click += async (_, _) => await YukleAsync();
             _btnYolda.Click += async (_, _) => await IslemAsync(OrderStatus.Yolda);
@@ -58,7 +89,7 @@ namespace YemekSiparis.UI
             {
                 var seciliId = (_view.GetFocusedRow() as DeliveryRow)?.Id;
                 var siparisler = await ServiceFactory.CreateOrderService().GetByCourierAsync(Kurye.Id);
-                _grid.DataSource = siparisler.Select(o => new DeliveryRow(o.Id, o.Restaurant.Ad, o.Customer.Ad, o.Address.AcikAdres,o.Tarih, OrdersPage.DurumMetni(o.Durum), o.OdenecekTutar)).ToList();
+                _grid.DataSource = siparisler.Select(o => new DeliveryRow(o.Id, o.Restaurant.Ad, o.Customer.Ad, o.Address.AcikAdres, o.Tarih, OrdersPage.DurumMetni(o.Durum), o.OdenecekTutar)).ToList();
 
                 _view.Columns["Id"].Caption = "Sipariş No";
                 _view.Columns["TeslimatAdresi"].Caption = "Teslimat Adresi";

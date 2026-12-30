@@ -106,7 +106,6 @@ namespace YemekSiparis.UI
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 360));
 
-            // SOL: Sepet tablosu + işlem çubuğu
             var leftCard = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 14, 0) };
             UiTheme.StyleCard(leftCard);
             leftCard.Padding = new Padding(12);
@@ -141,7 +140,6 @@ namespace YemekSiparis.UI
             leftCard.Controls.Add(toolbar);
             leftCard.Controls.Add(lblTitle);
 
-            // SAĞ: Sipariş Özeti ve Ödeme Kartı
             var rightCard = new PanelControl { Dock = DockStyle.Fill, Padding = new Padding(18) };
             UiTheme.StyleCard(rightCard);
 

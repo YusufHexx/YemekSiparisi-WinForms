@@ -2,11 +2,10 @@
 using DevExpress.XtraEditors.Controls;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Windows.Forms;
 using YemekSiparis.Domain.Entities;
-
 
 namespace YemekSiparis.UI
 {
@@ -19,7 +18,7 @@ namespace YemekSiparis.UI
         private readonly TextEdit _ad = new();
         private readonly SpinEdit _fiyat = new();
         private readonly MemoEdit _aciklama = new();
-        private readonly CheckEdit _stokta = new() { Text = "Stokta", Checked = true };
+        private readonly CheckEdit _stokta = new() { Text = "Ürün stokta mevcut", Checked = true };
         private readonly SimpleButton _btnKaydet = new() { Text = "Kaydet" };
         private readonly SimpleButton _btnVazgec = new() { Text = "Vazgeç", DialogResult = DialogResult.Cancel };
 
@@ -37,7 +36,8 @@ namespace YemekSiparis.UI
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(380, 440);
+            ClientSize = new Size(430, 520);
+            BackColor = UiTheme.CardBg;
             CancelButton = _btnVazgec;
 
             var restoranListesi = restoranlar.ToList();
@@ -50,29 +50,44 @@ namespace YemekSiparis.UI
             _fiyat.Properties.Mask.EditMask = "n2";
             _fiyat.Properties.Mask.UseMaskAsDisplayFormat = true;
 
-            int y = 15;
-            void Satir(string etiket, Control kontrol, int yukseklik = 28)
+            _stokta.Font = UiTheme.FontBody;
+            _stokta.ForeColor = UiTheme.TextDark;
+
+            var lblTitle = new LabelControl
             {
-                Controls.Add(new LabelControl { Text = etiket, Location = new Point(20, y) });
-                kontrol.SetBounds(20, y + 20, 340, yukseklik);
+                Text = mevcut == null ? "Yeni Ürün Ekle" : "Ürünü Düzenle",
+                Font = UiTheme.FontTitle,
+                ForeColor = UiTheme.TextDark,
+                Location = new Point(30, 22)
+            };
+            Controls.Add(lblTitle);
+
+            int y = 66;
+            void Satir(string etiket, Control kontrol, int yukseklik = 32)
+            {
+                Controls.Add(new LabelControl { Text = etiket, Font = UiTheme.FontBodyBold, ForeColor = UiTheme.TextDark, Location = new Point(30, y) });
+                kontrol.SetBounds(30, y + 20, 370, yukseklik);
                 Controls.Add(kontrol);
                 y += yukseklik + 32;
             }
 
             Satir("Restoran", _restoran);
             Satir("Kategori", _kategori);
-            Satir("Ürün adı", _ad);
+            Satir("Ürün Adı", _ad);
             Satir("Fiyat (₺)", _fiyat);
-            Satir("Açıklama", _aciklama, 60);
-            _stokta.SetBounds(20, y, 200, 24);
-            _btnKaydet.SetBounds(20, y + 40, 160, 34);
-            _btnVazgec.SetBounds(200, y + 40, 160, 34);
+            Satir("Açıklama", _aciklama, 68);
+
+            _stokta.SetBounds(30, y - 4, 220, 24);
+            _btnKaydet.SetBounds(30, y + 34, 220, 40);
+            _btnVazgec.SetBounds(262, y + 34, 138, 40);
+            UiTheme.StylePrimaryButton(_btnKaydet);
+            UiTheme.StyleSoftIconButton(_btnVazgec);
             Controls.AddRange(new Control[] { _stokta, _btnKaydet, _btnVazgec });
 
             if (mevcut != null)
             {
                 _restoran.EditValue = mevcut.RestaurantId;
-                _restoran.Enabled = false;    
+                _restoran.Enabled = false;
                 _kategori.EditValue = mevcut.CategoryId;
                 _ad.Text = mevcut.Ad;
                 _fiyat.Value = mevcut.Fiyat;
@@ -95,6 +110,7 @@ namespace YemekSiparis.UI
             lookUp.Properties.ShowHeader = false;
             lookUp.Properties.NullText = bosMetin;
             lookUp.Properties.DataSource = liste;
+            lookUp.Properties.AutoHeight = false;
         }
 
         private void Kaydet()
