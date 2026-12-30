@@ -29,6 +29,7 @@ namespace YemekSiparis.UI
         private readonly SimpleButton _btnDurum = new() { Text = "Durumu Değiştir" };
         private readonly LookUpEdit _kurye = new();
         private readonly SimpleButton _btnKurye = new() { Text = "Kurye Ata" };
+        private readonly SimpleButton _btnExcel = new() { Text = "Excel'e Aktar" };
         private bool _kuryelerYuklendi;
 
         public AdminOrdersPage()
@@ -57,7 +58,8 @@ namespace YemekSiparis.UI
             _btnDurum.SetBounds(280, 10, 130, 30);
             _kurye.SetBounds(440, 11, 200, 28);
             _btnKurye.SetBounds(650, 10, 110, 30);
-            ust.Controls.AddRange(new Control[] { _btnYenile, _durum, _btnDurum, _kurye, _btnKurye });
+            _btnExcel.SetBounds(770, 10, 120, 30);
+            ust.Controls.AddRange(new Control[] { _btnYenile, _durum, _btnDurum, _kurye, _btnKurye, _btnExcel });
 
             Controls.Add(_grid);
             Controls.Add(ust);
@@ -77,6 +79,20 @@ namespace YemekSiparis.UI
                     return;
                 }
                 await IslemAsync((servis, satir) => servis.AssignCourierAsync(satir.Id, kuryeId));
+            };
+            _btnExcel.Click += (_, _) =>
+            {
+                using var dialog = new SaveFileDialog { Filter = "Excel dosyası|*.xlsx", FileName = "siparisler.xlsx" };
+                if (dialog.ShowDialog() != DialogResult.OK) return;
+                try
+                {
+                    _view.ExportToXlsx(dialog.FileName);
+                    XtraMessageBox.Show("Siparişler dışa aktarıldı.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    XtraMessageBox.Show("Dışa aktarılamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             };
             Load += async (_, _) => await YukleAsync();
         }

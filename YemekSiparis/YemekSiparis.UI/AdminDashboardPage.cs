@@ -2,6 +2,7 @@
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraReports.UI;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using YemekSiparis.Business;
+using YemekSiparis.Business.Services;
 
 namespace YemekSiparis.UI
 {
@@ -23,6 +25,9 @@ namespace YemekSiparis.UI
         private readonly GridView _durumView;
         private readonly GridView _restView;
         private readonly SimpleButton _btnYenile = new() { Text = "Yenile", Size = new Size(100, 34) };
+        private readonly SimpleButton _btnRapor = new() { Text = "Ciro Raporu", Size = new Size(120, 34) };
+        private readonly SimpleButton _btnPdf = new() { Text = "PDF Kaydet", Size = new Size(110, 34) };
+        private DashboardStats? _stats;
 
         public AdminDashboardPage()
         {
@@ -48,10 +53,25 @@ namespace YemekSiparis.UI
                 ForeColor = UiTheme.TextDark,
                 Location = new Point(2, 8)
             };
-            _btnYenile.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            _btnYenile.Location = new Point(header.Width - 102, 6);
-            UiTheme.StylePrimaryButton(_btnYenile);
-            header.Controls.AddRange(new Control[] { lblTitle, _btnYenile });
+
+            // Sağa yaslı buton grubu: ilk eklenen en sağda durur
+            var butonlar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(0, 6, 0, 0),
+                BackColor = UiTheme.PageBg
+            };
+            foreach (var buton in new[] { _btnYenile, _btnPdf, _btnRapor })
+            {
+                buton.Margin = new Padding(8, 0, 0, 0);
+                UiTheme.StylePrimaryButton(buton);
+                butonlar.Controls.Add(buton);
+            }
+            header.Controls.AddRange(new Control[] { lblTitle, butonlar });
 
             var split = new TableLayoutPanel
             {
@@ -83,6 +103,8 @@ namespace YemekSiparis.UI
             Controls.Add(header);
 
             _btnYenile.Click += async (_, _) => await YukleAsync();
+            _btnRapor.Click += (_, _) => RaporGoster();
+            _btnPdf.Click += (_, _) => PdfKaydet();
             Load += async (_, _) => await YukleAsync();
         }
 
@@ -123,6 +145,7 @@ namespace YemekSiparis.UI
             try
             {
                 var s = await ServiceFactory.CreateAdminService().GetStatsAsync();
+                _stats = s;
 
                 _degerler["Toplam sipariş"].Text = s.ToplamSiparis.ToString();
                 _degerler["Aktif sipariş"].Text = s.AktifSiparis.ToString();
@@ -143,6 +166,45 @@ namespace YemekSiparis.UI
             catch (Exception ex)
             {
                 XtraMessageBox.Show("İstatistikler yüklenemedi: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void RaporGoster()
+        {
+            if (_stats == null)
+            {
+                XtraMessageBox.Show("Veriler henüz yüklenmedi. Önce 'Yenile'ye basın.", "Bilgi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            using var rapor = new RevenueReport(_stats);
+            rapor.ShowPreviewDialog();
+        }
+
+        private void PdfKaydet()
+        {
+            if (_stats == null)
+            {
+                XtraMessageBox.Show("Veriler henüz yüklenmedi. Önce 'Yenile'ye basın.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using var dialog = new SaveFileDialog
+            {
+                Filter = "PDF dosyası|*.pdf",
+                FileName = $"ciro-raporu-{DateTime.Now:yyyyMMdd}.pdf"
+            };
+            if (dialog.ShowDialog() != DialogResult.OK) return;
+
+            try
+            {
+                using var rapor = new RevenueReport(_stats);
+                rapor.ExportToPdf(dialog.FileName);
+                XtraMessageBox.Show("Rapor kaydedildi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show("Rapor kaydedilemedi: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
