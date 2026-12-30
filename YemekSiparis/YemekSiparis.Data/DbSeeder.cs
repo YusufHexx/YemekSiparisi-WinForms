@@ -36,5 +36,29 @@ namespace YemekSiparis.Data
 
 
         }
+
+        public static void SeedDemoReviews(AppDbContext db)
+        {
+            if (db.Reviews.Any()) return;
+            var restoran = db.Restaurants.FirstOrDefault();
+            if (restoran == null) return;
+
+            var ornekler = new[]
+            {
+             ("Can Demir", "can@demo.com", 5, "Sipariş sıcak ve hızlı geldi, acılı tavuk döner çok lezzetliydi."),
+             ("Elif Kaya", "elif@demo.com", 4, "Künefe harikaydı ama paketleme biraz özensizdi."),
+             ("Burak Şen", "burak@demo.com", 2, "Teslimat yarım saat gecikti, yemek ılık geldi."),
+             ("Zeynep Acar", "zeynep@demo.com", 5, "Adana kebap tam kıvamında, porsiyonlar doyurucu.")
+    };
+
+            foreach (var (ad, email, puan, yorum) in ornekler)
+            {
+                var musteri = db.Users.OfType<Customer>().FirstOrDefault(u => u.Email == email) ?? new Customer { Ad = ad, Email = email, ParolaHash = PasswordHasher.Hash("Demo123!") };
+                db.Reviews.Add(new Review { Customer = musteri, Restaurant = restoran, Puan = puan, Yorum = yorum });
+            }
+
+            restoran.Puan = Math.Round(ornekler.Average(o => o.Item3), 1);
+            db.SaveChanges();
+        }
     }
 }

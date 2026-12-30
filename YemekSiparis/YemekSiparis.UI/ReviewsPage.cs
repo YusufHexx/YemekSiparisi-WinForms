@@ -20,6 +20,10 @@ namespace YemekSiparis.UI
         private readonly SpinEdit _puan = new();
         private readonly MemoEdit _yorum = new();
         private readonly SimpleButton _btnGonder = new() { Text = "Yorumu Gönder / Güncelle" };
+        private readonly SimpleButton _btnOzet = new() { Text = "Yorumları Özetle (AI)" };
+        private readonly PanelControl _ozetPanel = new() { Dock = DockStyle.Top, Height = 120, Visible = false, Padding = new Padding(10) };
+        private readonly LabelControl _ozetBaslik = new() { Dock = DockStyle.Top, Text = "Yapay zeka özeti" };
+        private readonly MemoEdit _ozetMetin = new() { Dock = DockStyle.Fill };
 
         public ReviewsPage()
         {
@@ -46,8 +50,14 @@ namespace YemekSiparis.UI
 
             var ust = new PanelControl { Dock = DockStyle.Top, Height = 50 };
             _restoran.SetBounds(10, 11, 300, 28);
-            _ortalama.SetBounds(330, 14, 500, 24);
-            ust.Controls.AddRange(new Control[] { _restoran, _ortalama });
+            _ortalama.SetBounds(330, 14, 300, 24);
+            _btnOzet.SetBounds(640, 10, 200, 30);
+            ust.Controls.AddRange(new Control[] { _restoran, _ortalama, _btnOzet });
+
+            _ozetMetin.Properties.ReadOnly = true;
+            _ozetBaslik.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            _ozetPanel.Controls.Add(_ozetMetin);
+            _ozetPanel.Controls.Add(_ozetBaslik);
 
             var alt = new PanelControl { Dock = DockStyle.Bottom, Height = 160 };
             var etiket = new LabelControl { Text = "Puan (1-5):", Location = new Point(10, 14) };
@@ -57,11 +67,13 @@ namespace YemekSiparis.UI
             alt.Controls.AddRange(new Control[] { etiket, _puan, _yorum, _btnGonder });
 
             Controls.Add(_grid);
+            Controls.Add(_ozetPanel);
             Controls.Add(ust);
             Controls.Add(alt);
 
             _restoran.EditValueChanged += async (_, _) => await YorumlariYukleAsync();
             _btnGonder.Click += async (_, _) => await GonderAsync();
+            _btnOzet.Click += async (_, _) => await OzetleAsync();
             Load += async (_, _) => await RestoranlariYukleAsync();
         }
 
@@ -82,6 +94,7 @@ namespace YemekSiparis.UI
         private async Task YorumlariYukleAsync()
         {
             if (_restoran.EditValue is not int restoranId) return;
+            _ozetPanel.Visible = false;
             try
             {
                 var yorumlar = await ServiceFactory.CreateReviewService().GetByRestaurantAsync(restoranId);
@@ -127,6 +140,41 @@ namespace YemekSiparis.UI
             finally
             {
                 _btnGonder.Enabled = true;
+            }
+        }
+
+        private async Task OzetleAsync()
+        {
+            if (_restoran.EditValue is not int restoranId)
+            {
+                XtraMessageBox.Show("Önce bir restoran seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var eskiMetin = _btnOzet.Text;
+            _btnOzet.Enabled = false;
+            _btnOzet.Text = "Özetleniyor...";
+            try
+            {
+                var servis = ServiceFactory.CreateReviewService(AppConfig.GeminiApiKey, AppConfig.GeminiModel);
+                var ozet = await servis.SummarizeAsync(restoranId);
+
+                _ozetBaslik.Text = $"Yapay zeka özeti  ·  {ozet.YorumSayisi} yorum  ·  {ozet.Kaynak}";
+                _ozetMetin.Text = ozet.Metin;
+                _ozetPanel.Visible = true;
+            }
+            catch (Exception ex) when (ex is DogrulamaHatasiException or YapayZekaHatasiException)
+            {
+                XtraMessageBox.Show(ex.Message, "Özet oluşturulamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show("Beklenmeyen hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _btnOzet.Text = eskiMetin;
+                _btnOzet.Enabled = true;
             }
         }
     }

@@ -54,14 +54,15 @@ namespace YemekSiparis.Business
         {
             var db = AppDbContextFactory.Create();
             IQueryInterpreter yedek = new KeywordQueryInterpreter();
-            IQueryInterpreter birincil = string.IsNullOrWhiteSpace(apiKey) ? yedek : new GeminiQueryInterpreter(apiKey, model);
+            IQueryInterpreter birincil = string.IsNullOrWhiteSpace(apiKey) ? yedek : new GeminiQueryInterpreter(new GeminiClient(apiKey, model));
             return new AiSearchService(birincil, yedek, new MenuItemRepository(db), new Repository<Category>(db));
         }
 
-        public static ReviewService CreateReviewService()
+        public static ReviewService CreateReviewService(string? apiKey = null, string? model = null)
         {
             var db = AppDbContextFactory.Create();
-            return new ReviewService(new ReviewRepository(db), new OrderRepository(db), new Repository<Restaurant>(db));
+            IReviewSummarizer? ozetleyici = string.IsNullOrWhiteSpace(apiKey) ? null : new GeminiReviewSummarizer(new GeminiClient(apiKey, model ?? "gemini-3.8-flash"));
+            return new ReviewService(new ReviewRepository(db), new OrderRepository(db), new Repository<Restaurant>(db), ozetleyici);
         }
     }
 }

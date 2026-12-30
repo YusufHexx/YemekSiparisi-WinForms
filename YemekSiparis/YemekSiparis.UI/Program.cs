@@ -17,6 +17,7 @@ namespace YemekSiparis.UI
             {
                 db.Database.Migrate();
                 YemekSiparis.Data.DbSeeder.Seed(db);
+                YemekSiparis.Data.DbSeeder.SeedDemoReviews(db);
             }
             while (true)
             {

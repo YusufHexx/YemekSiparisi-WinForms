@@ -10,17 +10,20 @@ using YemekSiparis.Domain.Interfaces;
 
 namespace YemekSiparis.Business.Services
 {
+    public record ReviewSummary(string Metin, string Kaynak, int YorumSayisi);
     public class ReviewService
     {
         private readonly IReviewRepository _reviews;
         private readonly IOrderRepository _orders;
         private readonly IRepository<Restaurant> _restaurants;
+        private readonly IReviewSummarizer? _ozetleyici;
 
-        public ReviewService(IReviewRepository reviews, IOrderRepository orders, IRepository<Restaurant> restaurants)
+        public ReviewService(IReviewRepository reviews, IOrderRepository orders, IRepository<Restaurant> restaurants, IReviewSummarizer? ozetleyici = null)
         {
             _reviews = reviews;
             _orders = orders;
             _restaurants = restaurants;
+            _ozetleyici = ozetleyici;
         }
 
         public Task<List<Review>> GetByRestaurantAsync(int restaurantId) => _reviews.GetByRestaurantAsync(restaurantId);
@@ -60,6 +63,19 @@ namespace YemekSiparis.Business.Services
             restoran.Puan = Math.Round(puanlar.Average(), 1);
 
             await _reviews.SaveChangesAsync();  
+        }
+
+        public async Task<ReviewSummary> SummarizeAsync(int restaurantId)
+        {
+            if (_ozetleyici == null) throw new DogrulamaHatasiException("Yorum özeti için Gemini API anahtarı yapılandırılmalıdır.");
+
+            var restoran = await _restaurants.GetByIdAsync(restaurantId) ?? throw new DogrulamaHatasiException("Restoran bulunamadı.");
+
+            var yorumlar = (await _reviews.GetByRestaurantAsync(restaurantId)).Where(r => !string.IsNullOrWhiteSpace(r.Yorum)).ToList();
+            if (yorumlar.Count < 3) throw new DogrulamaHatasiException("Özet için en az 3 yazılı yorum gerekir.");
+
+            var metin = await _ozetleyici.OzetleAsync(restoran.Ad, yorumlar);
+            return new ReviewSummary(metin.Trim(), _ozetleyici.Ad, yorumlar.Count);
         }
     }
 }
