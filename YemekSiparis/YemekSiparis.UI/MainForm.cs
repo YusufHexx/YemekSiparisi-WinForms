@@ -87,7 +87,9 @@ namespace YemekSiparis.UI
                     Ekle("Restoranlar", () => new RestaurantsPage());
                     Ekle("Sepetim", () => new CartPage());
                     Ekle("Siparişlerim", () => new OrdersPage());
+                    Ekle("Yorumlar", () => new ReviewsPage());
                     Ekle("Akıllı Arama", () => new AiSearchPage());
+
                     break;
                 case RestaurantOwner:
                     MenuOgesiEkle("Gelen Siparişler", () => new OwnerOrdersPage());

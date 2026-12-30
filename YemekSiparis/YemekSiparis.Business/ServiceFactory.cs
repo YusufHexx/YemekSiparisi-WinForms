@@ -57,5 +57,11 @@ namespace YemekSiparis.Business
             IQueryInterpreter birincil = string.IsNullOrWhiteSpace(apiKey) ? yedek : new GeminiQueryInterpreter(apiKey, model);
             return new AiSearchService(birincil, yedek, new MenuItemRepository(db), new Repository<Category>(db));
         }
+
+        public static ReviewService CreateReviewService()
+        {
+            var db = AppDbContextFactory.Create();
+            return new ReviewService(new ReviewRepository(db), new OrderRepository(db), new Repository<Restaurant>(db));
+        }
     }
 }
