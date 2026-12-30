@@ -21,6 +21,7 @@ namespace YemekSiparis.Data
         public DbSet<Address> Addresses => Set<Address>();
         public DbSet<Payment> Payments => Set<Payment>();
         public DbSet<Review> Reviews => Set<Review>();
+        public DbSet<Campaign> Campaigns => Set<Campaign>();
 
         //Sqlite decimal text olarak tutuyoruz. Sıralama sorunları çıkmasın diye doubleye çevirdik.
         protected override void ConfigureConventions(ModelConfigurationBuilder builder)
@@ -50,6 +51,7 @@ namespace YemekSiparis.Data
 
             mb.Entity<MenuItem>(e => {
                 e.Property(m => m.Ad).IsRequired().HasMaxLength(120);
+                e.Property(m => m.ResimDosyasi).HasMaxLength(100);
                 e.HasOne(m => m.Restaurant).WithMany(r => r.MenuItems).HasForeignKey(m => m.RestaurantId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(m => m.Category).WithMany(c => c.MenuItems).HasForeignKey(m => m.CategoryId).OnDelete(DeleteBehavior.Restrict);
             });
@@ -89,7 +91,18 @@ namespace YemekSiparis.Data
                 e.HasOne(r => r.Customer).WithMany().HasForeignKey(r => r.CustomerId).OnDelete(DeleteBehavior.Restrict);
             });
 
-            
+            mb.Entity<Campaign>(e =>
+            {
+                e.Property(c => c.Kod).IsRequired().HasMaxLength(20);
+                e.HasIndex(c => c.Kod).IsUnique();
+                e.Property(c => c.Etiket).IsRequired().HasMaxLength(30);
+                e.Property(c => c.Baslik).IsRequired().HasMaxLength(100);
+                e.Property(c => c.Aciklama).HasMaxLength(200);
+                e.Property(c => c.RenkBaslangic).HasMaxLength(7);
+                e.Property(c => c.RenkBitis).HasMaxLength(7);
+            });
+
+
         }
 
     }

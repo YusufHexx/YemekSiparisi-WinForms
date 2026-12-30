@@ -18,6 +18,7 @@ namespace YemekSiparis.Domain.Entities
         public string Ad { get; set; } = string.Empty;
         public string? Aciklama {  get; set; }
         public bool Stokta { get; set; } = true;
+        public string? ResimDosyasi { get; set; }
 
         public decimal Fiyat
         {

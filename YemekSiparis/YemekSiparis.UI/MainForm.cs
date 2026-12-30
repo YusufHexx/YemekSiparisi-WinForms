@@ -89,6 +89,7 @@ namespace YemekSiparis.UI
                     Ekle("Siparişlerim", () => new OrdersPage());
                     Ekle("Yorumlar", () => new ReviewsPage());
                     Ekle("Akıllı Arama", () => new AiSearchPage());
+                    Ekle("Profilim", () => new ProfilePage());
 
                     break;
                 case RestaurantOwner:
@@ -102,6 +103,7 @@ namespace YemekSiparis.UI
                     MenuOgesiEkle("Genel Bakış", () => new AdminDashboardPage());
                     MenuOgesiEkle("Tüm Siparişler", () => new AdminOrdersPage());
                     MenuOgesiEkle("Kullanıcılar", () => new UsersPage());
+                    MenuOgesiEkle("Kampanyalar", () => new CampaignsPage());
                     break;
             }
 

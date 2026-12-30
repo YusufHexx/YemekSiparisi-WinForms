@@ -41,6 +41,61 @@ namespace YemekSiparis.Data.Migrations
                     b.ToTable("Addresses");
                 });
 
+            modelBuilder.Entity("YemekSiparis.Domain.Entities.Campaign", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Baslik")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("BitisTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Etiket")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("IndirimOrani")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Kod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("MinSepetTutari")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("RenkBaslangic")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RenkBitis")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kod")
+                        .IsUnique();
+
+                    b.ToTable("Campaigns");
+                });
+
             modelBuilder.Entity("YemekSiparis.Domain.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -76,6 +131,10 @@ namespace YemekSiparis.Data.Migrations
 
                     b.Property<double>("Fiyat")
                         .HasColumnType("REAL");
+
+                    b.Property<string>("ResimDosyasi")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("RestaurantId")
                         .HasColumnType("INTEGER");

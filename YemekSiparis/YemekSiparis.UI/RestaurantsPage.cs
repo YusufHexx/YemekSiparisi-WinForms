@@ -194,9 +194,7 @@ namespace YemekSiparis.UI
             foreach (Control old in _menuFlow.Controls) old.Dispose();
             _menuFlow.Controls.Clear();
 
-            var filtreli = _selectedCategory == "Tümü"
-                ? _menuItems
-                : _menuItems.Where(m => m.Category.Ad == _selectedCategory).ToList();
+            var filtreli = _selectedCategory == "Tümü" ? _menuItems : _menuItems.Where(m => m.Category.Ad == _selectedCategory).ToList();
 
             foreach (var urun in filtreli)
             {
@@ -215,6 +213,8 @@ namespace YemekSiparis.UI
             };
             UiTheme.StyleCard(card);
 
+            var resim = ProductImages.Getir(urun.ResimDosyasi);
+
             card.Paint += (_, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -225,9 +225,16 @@ namespace YemekSiparis.UI
                 e.Graphics.FillPath(bg, path);
                 e.Graphics.DrawPath(pen, path);
 
-                var circleRect = new Rectangle((card.Width - 112) / 2, 16, 112, 112);
-                var harf = string.IsNullOrWhiteSpace(urun.Ad) ? "?" : urun.Ad.Substring(0, 1).ToUpperInvariant();
-                UiTheme.DrawCircularImage(e.Graphics, null, circleRect, harf);
+                if (resim != null)
+                {
+                    ProductImages.DrawCover(e.Graphics, resim, new Rectangle(10, 10, card.Width - 21, 118), 10);
+                }
+                else
+                {
+                    var circleRect = new Rectangle((card.Width - 112) / 2, 16, 112, 112);
+                    var harf = string.IsNullOrWhiteSpace(urun.Ad) ? "?" : urun.Ad.Substring(0, 1).ToUpperInvariant();
+                    UiTheme.DrawCircularImage(e.Graphics, null, circleRect, harf);
+                }
             };
 
             var lblName = new LabelControl

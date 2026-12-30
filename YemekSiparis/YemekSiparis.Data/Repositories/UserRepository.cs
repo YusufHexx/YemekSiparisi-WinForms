@@ -13,7 +13,7 @@ namespace YemekSiparis.Data.Repositories
     {
         public UserRepository(AppDbContext context) : base(context) { }
 
-        public async Task<User?> GetByEmailAsync(string email) => await Set.FirstOrDefaultAsync(u => u.Email == email.Trim().ToLower());
+        public async Task<User?> GetByEmailAsync(string email) => await Set.FirstOrDefaultAsync(u => u.Email == email.Trim().ToLowerInvariant());
         public async Task<List<Courier>> GetCouriersAsync() => await Context.Set<Courier>().OrderBy(c => c.Ad).ToListAsync();
     }
 }

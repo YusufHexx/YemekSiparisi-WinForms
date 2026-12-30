@@ -21,5 +21,6 @@ namespace YemekSiparis.Business.Services
 
         public Task<List<Restaurant>> GetRestaurantsAsync() => _restaurants.GetAllAsync();
         public Task<List<MenuItem>> GetMenuAsync(int restaurantId) => _menu.GetByRestaurantAsync(restaurantId);
+        public Task<List<MenuItem>> GetBestSellersAsync(int adet) => _menu.GetBestSellersAsync(adet);
     }
 }

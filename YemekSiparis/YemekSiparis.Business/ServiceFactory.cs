@@ -7,6 +7,7 @@ using YemekSiparis.Business.AI;
 using YemekSiparis.Business.Services;
 using YemekSiparis.Data;
 using YemekSiparis.Data.Repositories;
+using YemekSiparis.Data.Storage;
 using YemekSiparis.Domain.Entities;
 using YemekSiparis.Domain.Interfaces;
 
@@ -41,7 +42,11 @@ namespace YemekSiparis.Business
         public static MenuManagementService CreateMenuManagementService()
         {
             var db = AppDbContextFactory.Create();
-            return new MenuManagementService(new MenuItemRepository(db), new Repository<Restaurant>(db), new Repository<Category>(db));
+            return new MenuManagementService(
+                new MenuItemRepository(db),
+                new Repository<Restaurant>(db),
+                new Repository<Category>(db),
+                Images);
         }
 
         public static AdminService CreateAdminService()
@@ -63,6 +68,14 @@ namespace YemekSiparis.Business
             var db = AppDbContextFactory.Create();
             IReviewSummarizer? ozetleyici = string.IsNullOrWhiteSpace(apiKey) ? null : new GeminiReviewSummarizer(new GeminiClient(apiKey, model ?? "gemini-3.5-flash-lite"));
             return new ReviewService(new ReviewRepository(db), new OrderRepository(db), new Repository<Restaurant>(db), ozetleyici);
+        }
+
+        public static IImageStorage Images { get; } = new ImageStorage();
+
+        public static CampaignService CreateCampaignService()
+        {
+            var db = AppDbContextFactory.Create();
+            return new CampaignService(new Repository<Campaign>(db));
         }
     }
 }

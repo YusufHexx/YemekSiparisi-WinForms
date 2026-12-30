@@ -1,6 +1,9 @@
 ﻿using System.Drawing.Drawing2D;
+using System.Globalization;
 using DevExpress.XtraEditors;
+using YemekSiparis.Business;
 using YemekSiparis.Domain.Entities;
+using YemekSiparis.Domain.Exceptions;
 
 namespace YemekSiparis.UI
 {
@@ -8,13 +11,10 @@ namespace YemekSiparis.UI
     {
         private record CampaignBanner(string Tag, string Title, string Subtitle, string Code, Color BgStart, Color BgEnd);
 
-        private readonly List<CampaignBanner> _banners =
-        [
-            new("FIRSAT", "İlk Siparişe Özel %30 İndirim", "Tüm restoranlarda geçerli, hemen sepetine ekle.", "HOSGELDIN30", Color.FromArgb(255, 92, 0), Color.FromArgb(255, 145, 77)),
-            new("KARGO BEDAVA", "Gece Acıkanlara Ücretsiz Teslimat", "21:00 - 02:00 arası 150 TL ve üzeri siparişlerde.", "GECEBEDAVA", Color.FromArgb(230, 74, 25), Color.FromArgb(255, 112, 67)),
-            new("COMBO", "Burger + İçecek Menülerinde 75 TL İndirim", "Seçili popüler restoranlarda bugüne özel.", "BURGER75", Color.FromArgb(245, 124, 0), Color.FromArgb(255, 183, 77))
-        ];
+        private static readonly CampaignBanner Yukleniyor = new("KAMPANYA", "Kampanyalar yükleniyor...", "", "", Color.FromArgb(255, 92, 0), Color.FromArgb(255, 145, 77));
+        private static readonly CampaignBanner Bos = new("KAMPANYA", "Şu an aktif kampanya yok", "Yeni kampanyalar için bizi takip etmeye devam et.", "", Color.FromArgb(255, 92, 0), Color.FromArgb(255, 145, 77));
 
+        private List<CampaignBanner> _banners = [Yukleniyor];
         private int _aktifBannerIndex;
         private readonly System.Windows.Forms.Timer _sliderTimer;
 
@@ -23,6 +23,8 @@ namespace YemekSiparis.UI
         private LabelControl _lblBannerTitle = null!;
         private LabelControl _lblBannerSub = null!;
         private SimpleButton _btnCopyCode = null!;
+        private SimpleButton _btnPrev = null!;
+        private SimpleButton _btnNext = null!;
         private FlowLayoutPanel _dotsPanel = null!;
         private FlowLayoutPanel _bestSellersFlow = null!;
 
@@ -33,21 +35,58 @@ namespace YemekSiparis.UI
 
             BuildUi();
             BannerGuncelle(0);
-            EnCokSatanlariYukle();
 
             _sliderTimer = new System.Windows.Forms.Timer { Interval = 4500 };
             _sliderTimer.Tick += (_, _) =>
             {
+                if (_banners.Count < 2) return;
                 _aktifBannerIndex = (_aktifBannerIndex + 1) % _banners.Count;
                 BannerGuncelle(_aktifBannerIndex);
             };
             _sliderTimer.Start();
+
+            Load += async (_, _) => await VeriYukleAsync();
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing) _sliderTimer?.Dispose();
             base.Dispose(disposing);
+        }
+
+        private async Task VeriYukleAsync()
+        {
+            try
+            {
+                var kampanyalar = await ServiceFactory.CreateCampaignService().GetActiveAsync();
+                var urunler = await ServiceFactory.CreateCatalogService().GetBestSellersAsync(6);
+                if (IsDisposed) return;   
+
+                _banners = kampanyalar.Count > 0 ? kampanyalar.Select(BannerOlustur).ToList() : [Bos];
+                _aktifBannerIndex = 0;
+                BannerGuncelle(0);
+                EnCokSatanlariCiz(urunler);
+            }
+            catch (Exception ex)
+            {
+                if (IsDisposed) return;
+                _banners = [Bos];
+                BannerGuncelle(0);
+                XtraMessageBox.Show("Ana sayfa verileri yüklenemedi: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static CampaignBanner BannerOlustur(Campaign k)
+        {
+            var tr = CultureInfo.GetCultureInfo("tr-TR");
+            var alt = string.IsNullOrWhiteSpace(k.Aciklama) ? $"%{k.IndirimOrani:0.##} indirim için sepette kodu kullan." : k.Aciklama;
+            return new CampaignBanner(k.Etiket.ToUpper(tr), k.Baslik, alt, k.Kod, Renk(k.RenkBaslangic, Color.FromArgb(255, 92, 0)), Renk(k.RenkBitis, Color.FromArgb(255, 145, 77)));
+        }
+
+        private static Color Renk(string hex, Color varsayilan)
+        {
+            try { return ColorTranslator.FromHtml(hex); }
+            catch (Exception) { return varsayilan; } 
         }
 
         private void BuildUi()
@@ -136,18 +175,19 @@ namespace YemekSiparis.UI
             _btnCopyCode.Click += (_, _) =>
             {
                 var kod = _banners[_aktifBannerIndex].Code;
+                if (string.IsNullOrEmpty(kod)) return;
                 Clipboard.SetText(kod);
                 XtraMessageBox.Show($"İndirim kodu kopyalandı: {kod}", "Kampanya", MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
 
-            var btnPrev = NavArrowButton("<", -1);
-            var btnNext = NavArrowButton(">", 1);
-            btnNext.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnPrev.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnNext.Location = new Point(_bannerCard.Width - 52, 76);
-            btnPrev.Location = new Point(_bannerCard.Width - 96, 76);
+            _btnPrev = NavArrowButton("<", -1);
+            _btnNext = NavArrowButton(">", 1);
+            _btnNext.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _btnPrev.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _btnNext.Location = new Point(_bannerCard.Width - 52, 76);
+            _btnPrev.Location = new Point(_bannerCard.Width - 96, 76);
 
-            _bannerCard.Controls.AddRange([_lblTag, _lblBannerTitle, _lblBannerSub, _btnCopyCode, btnPrev, btnNext]);
+            _bannerCard.Controls.AddRange([_lblTag, _lblBannerTitle, _lblBannerSub, _btnCopyCode, _btnPrev, _btnNext]);
             root.Controls.Add(_bannerCard);
 
             _dotsPanel = new FlowLayoutPanel
@@ -160,7 +200,6 @@ namespace YemekSiparis.UI
             };
             root.Controls.Add(_dotsPanel);
 
-            // 3. En Çok Satan Ürünler Başlığı
             var lblBestTitle = new LabelControl
             {
                 Text = "En Çok Satan Ürünler",
@@ -170,7 +209,6 @@ namespace YemekSiparis.UI
             };
             root.Controls.Add(lblBestTitle);
 
-            // Kart Grid (Responsive FlowLayoutPanel)
             _bestSellersFlow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -223,9 +261,11 @@ namespace YemekSiparis.UI
             _lblBannerTitle.Text = b.Title;
             _lblBannerSub.Text = b.Subtitle;
             _btnCopyCode.Text = $"Kodu Kopyala: {b.Code}";
+            _btnCopyCode.Visible = !string.IsNullOrEmpty(b.Code);
+            _btnPrev.Visible = _btnNext.Visible = _banners.Count > 1;
+            _dotsPanel.Visible = _banners.Count > 1;
             _bannerCard.Invalidate();
 
-            // Alt noktaları yenile
             _dotsPanel.Controls.Clear();
             for (int i = 0; i < _banners.Count; i++)
             {
@@ -246,27 +286,27 @@ namespace YemekSiparis.UI
             }
         }
 
-        private void EnCokSatanlariYukle()
+        private void EnCokSatanlariCiz(List<MenuItem> urunler)
         {
+            foreach (Control eski in _bestSellersFlow.Controls) eski.Dispose();
             _bestSellersFlow.Controls.Clear();
 
-            var ornekler = new[]
+            if (urunler.Count == 0)
             {
-                ("Double Cheese Burger", "Burger House", 245.00m, 5),
-                ("Margherita Pizza", "Napoli Pizza", 290.00m, 4),
-                ("Tavuk Dürüm", "Usta Döner", 155.00m, 3),
-                ("Adana Kebap Porsiyon", "Kebapçı Selim", 340.00m, 5),
-                ("Crispy Chicken Menü", "Chick&Go", 225.00m, 5),
-                ("Sütlaç", "Tatlıcı Baba", 110.00m, 4)
-            };
-
-            foreach (var (ad, restoran, fiyat, puan) in ornekler)
-            {
-                _bestSellersFlow.Controls.Add(UrunKartiOlustur(ad, restoran, fiyat, puan));
+                _bestSellersFlow.Controls.Add(new LabelControl
+                {
+                    Text = "Henüz menüde ürün yok.",
+                    Font = UiTheme.FontBody,
+                    ForeColor = UiTheme.TextMuted
+                });
+                return;
             }
+
+            foreach (var urun in urunler)
+                _bestSellersFlow.Controls.Add(UrunKartiOlustur(urun));
         }
 
-        private PanelControl UrunKartiOlustur(string urunAdi, string aciklama, decimal fiyat, int yildiz)
+        private PanelControl UrunKartiOlustur(MenuItem urun)
         {
             var card = new PanelControl
             {
@@ -276,9 +316,10 @@ namespace YemekSiparis.UI
             };
             UiTheme.StyleCard(card);
 
+            var resim = ProductImages.Getir(urun.ResimDosyasi);
             card.Paint += (_, e) =>
             {
-                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 var rect = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
                 using var path = UiTheme.RoundedRect(rect, 12);
                 using var bg = new SolidBrush(Color.White);
@@ -286,13 +327,23 @@ namespace YemekSiparis.UI
                 e.Graphics.FillPath(bg, path);
                 e.Graphics.DrawPath(pen, path);
 
-                var circleRect = new Rectangle((card.Width - 116) / 2, 16, 116, 116);
-                UiTheme.DrawCircularImage(e.Graphics, null, circleRect, urunAdi.Substring(0, 1).ToUpperInvariant());
+                if (resim != null)
+                {
+                    ProductImages.DrawCover(e.Graphics, resim, new Rectangle(10, 10, card.Width - 21, 122), 10);
+                }
+                else
+                {
+                    var circleRect = new Rectangle((card.Width - 116) / 2, 16, 116, 116);
+                    var harf = string.IsNullOrWhiteSpace(urun.Ad) ? "?" : urun.Ad.Substring(0, 1).ToUpperInvariant();
+                    UiTheme.DrawCircularImage(e.Graphics, null, circleRect, harf);
+                }
             };
+
+            var yildiz = (int)Math.Round(Math.Clamp(urun.Restaurant.Puan, 0, 5));
 
             var lblName = new LabelControl
             {
-                Text = urunAdi,
+                Text = urun.Ad,
                 Font = UiTheme.FontBodyBold,
                 ForeColor = UiTheme.TextDark,
                 Location = new Point(14, 144),
@@ -303,7 +354,7 @@ namespace YemekSiparis.UI
 
             var lblDesc = new LabelControl
             {
-                Text = aciklama,
+                Text = urun.Restaurant.Ad,
                 Font = UiTheme.FontSmall,
                 ForeColor = UiTheme.TextMuted,
                 Location = new Point(14, 168),
@@ -314,7 +365,7 @@ namespace YemekSiparis.UI
 
             var lblPrice = new LabelControl
             {
-                Text = $"{fiyat:N0} ₺",
+                Text = $"{urun.Fiyat:C2}",
                 Font = UiTheme.FontPrice,
                 ForeColor = UiTheme.TextDark,
                 Location = new Point(14, 208),
@@ -337,11 +388,23 @@ namespace YemekSiparis.UI
                 Location = new Point(162, 226)
             };
             UiTheme.StyleSoftIconButton(btnAdd);
-            btnAdd.Click += (_, _) =>
-                XtraMessageBox.Show($"{urunAdi} sepete eklendi!", "Sepet", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            btnAdd.Click += (_, _) => SepeteEkle(urun);
 
             card.Controls.AddRange([lblName, lblDesc, lblPrice, lblStars, btnAdd]);
             return card;
+        }
+
+        private static void SepeteEkle(MenuItem urun)
+        {
+            try
+            {
+                Session.Cart.Add(urun, 1);
+                XtraMessageBox.Show($"{urun.Ad} sepete eklendi.", "Sepet", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) when (ex is StokYetersizException or DogrulamaHatasiException or ArgumentException)
+            {
+                XtraMessageBox.Show(ex.Message, "Sepete eklenemedi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private static GraphicsPath RoundedRect(Rectangle bounds, int radius)

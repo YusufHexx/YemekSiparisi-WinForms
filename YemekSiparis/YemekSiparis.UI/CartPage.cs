@@ -68,7 +68,7 @@ namespace YemekSiparis.UI
             _kart.Properties.MaxLength = 19;
             _kart.Enabled = false;
 
-            _kupon.Properties.NullValuePrompt = "Kupon (HOSGELDIN, YEMEK10)";
+            _kupon.Properties.NullValuePrompt = "Kupon kodu";
             _kupon.Properties.NullValuePromptShowForEmptyValue = true;
 
             _toplam.Appearance.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
@@ -87,7 +87,7 @@ namespace YemekSiparis.UI
                 if (_view.GetFocusedRow() is CartRow s) { Session.Cart.Remove(s.Id); Yenile(); }
             });
             _btnBosalt.Click += (_, _) => { Session.Cart.Clear(); Yenile(); };
-            _btnKupon.Click += (_, _) => KuponUygula();
+            _btnKupon.Click += async (_, _) => await KuponUygulaAsync();
             _btnAdresEkle.Click += async (_, _) => await AdresEkleAsync();
             _btnSiparis.Click += async (_, _) => await SiparisVerAsync();
 
@@ -220,11 +220,12 @@ namespace YemekSiparis.UI
                 : $"Ara toplam: {t:C2}\n{_indirim.Ad}: {_indirim.IndirimUygula(t):C2}";
         }
 
-        private void KuponUygula()
+        private async Task KuponUygulaAsync()
         {
+            _btnKupon.Enabled = false;
             try
             {
-                _indirim = new CouponDiscount(_kupon.Text);
+                _indirim = await ServiceFactory.CreateCampaignService().GetDiscountAsync(_kupon.Text, Session.Cart.Toplam);
                 ToplamGuncelle();
             }
             catch (DogrulamaHatasiException ex)
@@ -232,6 +233,16 @@ namespace YemekSiparis.UI
                 _indirim = null;
                 ToplamGuncelle();
                 XtraMessageBox.Show(ex.Message, "Kupon", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                _indirim = null;
+                ToplamGuncelle();
+                XtraMessageBox.Show("Kupon doğrulanamadı: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _btnKupon.Enabled = true;
             }
         }
 

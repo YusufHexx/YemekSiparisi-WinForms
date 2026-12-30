@@ -44,7 +44,7 @@ namespace YemekSiparis.Business.Services
 
             var toplam = siparis.ToplamTutar;
             var odenecek = indirim?.IndirimUygula(toplam) ?? toplam;
-            if (indirim != null) siparis.IndirimUygula(indirim.Ad, toplam - odenecek);
+            if (indirim != null && odenecek < toplam) siparis.IndirimUygula(indirim.Ad, toplam - odenecek);
 
             if (!odeme.Ode(odenecek)) throw new OdemeHatasiException("Ödeme alınamadı.");
 

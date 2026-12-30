@@ -49,7 +49,7 @@ namespace YemekSiparis.Data
              ("Elif Kaya", "elif@demo.com", 4, "Künefe harikaydı ama paketleme biraz özensizdi."),
              ("Burak Şen", "burak@demo.com", 2, "Teslimat yarım saat gecikti, yemek ılık geldi."),
              ("Zeynep Acar", "zeynep@demo.com", 5, "Adana kebap tam kıvamında, porsiyonlar doyurucu.")
-    };
+            };
 
             foreach (var (ad, email, puan, yorum) in ornekler)
             {
@@ -58,6 +58,44 @@ namespace YemekSiparis.Data
             }
 
             restoran.Puan = Math.Round(ornekler.Average(o => o.Item3), 1);
+            db.SaveChanges();
+        }
+
+        public static void SeedCampaigns(AppDbContext db)
+        {
+            if (db.Campaigns.Any()) return;
+            db.Campaigns.AddRange(
+                new Campaign
+                {
+                    Kod = "HOSGELDIN",
+                    Etiket = "FIRSAT",
+                    Baslik = "İlk Siparişe Özel %15 İndirim",
+                    Aciklama = "Tüm restoranlarda geçerli, kodu sepette kullan.",
+                    IndirimOrani = 15,
+                    RenkBaslangic = "#FF5C00",
+                    RenkBitis = "#FF914D"
+                },
+                new Campaign
+                {
+                    Kod = "YEMEK10",
+                    Etiket = "KUPON",
+                    Baslik = "Her Siparişte %10 İndirim",
+                    Aciklama = "Seçili restoranlarda bugüne özel.",
+                    IndirimOrani = 10,
+                    RenkBaslangic = "#E64A19",
+                    RenkBitis = "#FF7043"
+                },
+                new Campaign
+                {
+                    Kod = "HAFTASONU20",
+                    Etiket = "HAFTA SONU",
+                    Baslik = "200 TL Üzeri Siparişlerde %20 İndirim",
+                    Aciklama = "200 TL ve üzeri sepetlerde geçerlidir.",
+                    IndirimOrani = 20,
+                    MinSepetTutari = 200,
+                    RenkBaslangic = "#F57C00",
+                    RenkBitis = "#FFB74D"
+                });
             db.SaveChanges();
         }
     }

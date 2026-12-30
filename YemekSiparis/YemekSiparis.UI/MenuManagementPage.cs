@@ -112,7 +112,7 @@ namespace YemekSiparis.UI
                 using var form = new MenuItemEditForm(restoranlar.Select(r => new MenuItemEditForm.Secenek(r.Id, r.Ad)), kategoriler.Select(k => new MenuItemEditForm.Secenek(k.Id, k.Ad)));
                 if (form.ShowDialog(this) != DialogResult.OK) return;
 
-                await servis.AddAsync(Sahip.Id, form.RestaurantId, form.CategoryId, form.Ad, form.Fiyat, form.Aciklama, form.Stokta);
+                await servis.AddAsync(Sahip.Id, form.RestaurantId, form.CategoryId, form.Ad, form.Fiyat, form.Aciklama, form.Stokta, form.YeniResimYolu);
                 await YukleAsync();
             }
             catch (Exception ex) when (ex is DogrulamaHatasiException or UnauthorizedAccessException or ArgumentException) { Uyari(ex.Message); }
@@ -132,7 +132,7 @@ namespace YemekSiparis.UI
                 using var form = new MenuItemEditForm(restoranlar.Select(r => new MenuItemEditForm.Secenek(r.Id, r.Ad)), kategoriler.Select(k => new MenuItemEditForm.Secenek(k.Id, k.Ad)), urun);
                 if (form.ShowDialog(this) != DialogResult.OK) return;
 
-                await servis.UpdateAsync(Sahip.Id, urun.Id, form.CategoryId, form.Ad, form.Fiyat, form.Aciklama, form.Stokta);
+                await servis.UpdateAsync(Sahip.Id, urun.Id, form.CategoryId, form.Ad, form.Fiyat, form.Aciklama, form.Stokta, form.YeniResimYolu, form.ResimKaldirildi);
                 await YukleAsync();
             }
             catch (Exception ex) when (ex is DogrulamaHatasiException or UnauthorizedAccessException or ArgumentException) { Uyari(ex.Message); }

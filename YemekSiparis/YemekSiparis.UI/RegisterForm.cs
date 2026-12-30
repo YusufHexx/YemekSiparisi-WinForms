@@ -17,7 +17,7 @@ namespace YemekSiparis.UI
         private readonly SimpleButton _btnKaydet = new() { Text = "Kayıt Ol" };
         private readonly SimpleButton _btnIptal = new() { Text = "Vazgeç", DialogResult = DialogResult.Cancel };
 
-        public string Email => _email.Text.Trim().ToLower();
+        public string Email => _email.Text.Trim().ToLowerInvariant();
 
         public RegisterForm()
         {

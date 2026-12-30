@@ -1,73 +1,58 @@
 ﻿using DevExpress.XtraEditors;
-using System.Drawing;
-using System.Windows.Forms;
+using DevExpress.XtraEditors.Controls;
+using YemekSiparis.Domain.Enums;
 
-namespace YemekSiparis.UI
+namespace YemekSiparis.UI;
+
+public class StaffEditForm : XtraForm
 {
-    public class StaffEditForm : XtraForm
+    private static readonly (string Ad, StaffRole Rol)[] Roller =
     {
-        private readonly TextEdit _ad = new();
-        private readonly TextEdit _email = new();
-        private readonly TextEdit _parola = new();
-        private readonly SimpleButton _btnKaydet = new() { Text = "Kaydet" };
-        private readonly SimpleButton _btnIptal = new() { Text = "Vazgeç", DialogResult = DialogResult.Cancel };
+        ("Müşteri", StaffRole.Musteri),
+        ("Kurye", StaffRole.Kurye),
+        ("Restoran Sahibi", StaffRole.RestoranSahibi),
+        ("Yönetici", StaffRole.Yonetici)
+    };
 
-        public string Ad => _ad.Text;
-        public string Email => _email.Text;
-        public string Parola => _parola.Text;
+    private readonly ComboBoxEdit _rol = new();
+    private readonly TextEdit _ad = new();
+    private readonly TextEdit _email = new();
+    private readonly TextEdit _parola = new();
+    private readonly SimpleButton _btnKaydet = new() { Text = "Kaydet" };
 
-        public StaffEditForm(string baslik)
-        {
-            Text = baslik;
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ClientSize = new Size(400, 340);
-            BackColor = UiTheme.CardBg;
-            AcceptButton = _btnKaydet;
-            CancelButton = _btnIptal;
+    public StaffRole Rol => Roller[Math.Max(0, _rol.SelectedIndex)].Rol;
+    public string Ad => _ad.Text;
+    public string Email => _email.Text;
+    public string Parola => _parola.Text;
 
-            var lblTitle = new LabelControl
-            {
-                Text = baslik,
-                Font = UiTheme.FontTitle,
-                ForeColor = UiTheme.TextDark,
-                Location = new Point(30, 24)
-            };
-            Controls.Add(lblTitle);
+    public StaffEditForm()
+    {
+        Text = "Yeni Kullanıcı";
+        StartPosition = FormStartPosition.CenterParent;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ClientSize = new Size(360, 280);
+        AcceptButton = _btnKaydet;
 
-            _ad.Properties.NullValuePrompt = "Ad Soyad";
-            _email.Properties.NullValuePrompt = "ornek@mail.com";
-            _parola.Properties.NullValuePrompt = "En az 6 karakter";
-            foreach (var t in new[] { _ad, _email, _parola })
-            {
-                t.Properties.NullValuePromptShowForEmptyValue = true;
-                t.Properties.AutoHeight = false;
-                t.Font = UiTheme.FontBody;
-            }
-            _parola.Properties.PasswordChar = '•';
+        _rol.Properties.Items.AddRange(Roller.Select(r => r.Ad).ToArray());
+        _rol.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
+        _rol.SelectedIndex = 0;
 
-            int y = 72;
-            void Field(string label, Control ctrl)
-            {
-                Controls.Add(new LabelControl { Text = label, Font = UiTheme.FontBodyBold, ForeColor = UiTheme.TextDark, Location = new Point(30, y) });
-                ctrl.SetBounds(30, y + 20, 340, 34);
-                Controls.Add(ctrl);
-                y += 62;
-            }
+        _ad.Properties.NullValuePrompt = "Ad Soyad";
+        _email.Properties.NullValuePrompt = "E-posta";
+        _parola.Properties.NullValuePrompt = "Parola (en az 6 karakter)";
+        foreach (var t in new[] { _ad, _email, _parola })
+            t.Properties.NullValuePromptShowForEmptyValue = true;
+        _parola.Properties.PasswordChar = '*';
 
-            Field("Ad Soyad", _ad);
-            Field("E-posta", _email);
-            Field("Parola", _parola);
+        _rol.SetBounds(30, 25, 300, 28);
+        _ad.SetBounds(30, 65, 300, 28);
+        _email.SetBounds(30, 105, 300, 28);
+        _parola.SetBounds(30, 145, 300, 28);
+        _btnKaydet.SetBounds(30, 195, 300, 36);
+        Controls.AddRange(new Control[] { _rol, _ad, _email, _parola, _btnKaydet });
 
-            _btnKaydet.SetBounds(30, y + 10, 210, 40);
-            _btnIptal.SetBounds(250, y + 10, 120, 40);
-            UiTheme.StylePrimaryButton(_btnKaydet);
-            UiTheme.StyleSoftIconButton(_btnIptal);
-            Controls.AddRange(new Control[] { _btnKaydet, _btnIptal });
-
-            _btnKaydet.Click += (_, _) => DialogResult = DialogResult.OK;
-        }
+        _btnKaydet.Click += (_, _) => DialogResult = DialogResult.OK;
     }
 }

@@ -12,5 +12,6 @@ namespace YemekSiparis.Domain.Interfaces
         Task<List<MenuItem>> GetByRestaurantAsync(int restaurantId);
         Task<List<MenuItem>> GetByOwnerAsync(int ownerId);
         Task<List<MenuItem>> GetForSearchAsync(decimal? minFiyat, decimal? maxFiyat, bool sadeceStokta);
+        Task<List<MenuItem>> GetBestSellersAsync(int adet);
     }
 }

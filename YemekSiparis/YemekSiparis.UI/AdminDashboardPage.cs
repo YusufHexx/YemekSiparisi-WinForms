@@ -1,8 +1,10 @@
 ﻿using DevExpress.Utils;
+using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraReports.UI;
+using DevExpress.XtraTab;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -18,12 +20,25 @@ namespace YemekSiparis.UI
     {
         private record StatusRow(string Durum, int Adet);
 
-        private readonly FlowLayoutPanel _kartlar = new() { Dock = DockStyle.Top, Height = 108, Padding = new Padding(0, 6, 0, 8), BackColor = UiTheme.PageBg };
+        private const int KartSayisi = 6;
+
+        private readonly TableLayoutPanel _kartlar = new()
+        {
+            Dock = DockStyle.Top,
+            Height = 108,
+            ColumnCount = KartSayisi,
+            RowCount = 1,
+            Padding = new Padding(0, 6, 0, 8),
+            BackColor = UiTheme.PageBg
+        };
         private readonly Dictionary<string, LabelControl> _degerler = new();
         private readonly GridControl _durumGrid = new() { Dock = DockStyle.Fill };
         private readonly GridControl _restGrid = new() { Dock = DockStyle.Fill };
         private readonly GridView _durumView;
         private readonly GridView _restView;
+        private readonly ChartControl _durumChart = new();
+        private readonly ChartControl _restChart = new();
+        private readonly ChartControl _gunlukChart = new();
         private readonly SimpleButton _btnYenile = new() { Text = "Yenile", Size = new Size(100, 34) };
         private readonly SimpleButton _btnRapor = new() { Text = "Ciro Raporu", Size = new Size(120, 34) };
         private readonly SimpleButton _btnPdf = new() { Text = "PDF Kaydet", Size = new Size(110, 34) };
@@ -41,6 +56,16 @@ namespace YemekSiparis.UI
 
             UiTheme.StyleGrid(_durumView);
             UiTheme.StyleGrid(_restView);
+
+            foreach (var chart in new[] { _durumChart, _restChart, _gunlukChart })
+            {
+                chart.BorderOptions.Visibility = DefaultBoolean.False;
+                chart.BackColor = Color.White;
+            }
+
+            for (int i = 0; i < KartSayisi; i++)
+                _kartlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / KartSayisi));
+            _kartlar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             foreach (var baslik in new[] { "Toplam sipariş", "Aktif sipariş", "Ciro", "Müşteri", "Kurye", "Restoran sahibi" })
                 KartEkle(baslik);
@@ -85,13 +110,13 @@ namespace YemekSiparis.UI
             var leftCard = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 12, 0), Padding = new Padding(12) };
             UiTheme.StyleCard(leftCard);
             var lblDurum = new LabelControl { Text = "Sipariş Durumları", Font = UiTheme.FontSubtitle, ForeColor = UiTheme.TextDark, Dock = DockStyle.Top, Padding = new Padding(4, 0, 0, 8) };
-            leftCard.Controls.Add(_durumGrid);
+            leftCard.Controls.Add(TabKur(("Grafik", _durumChart), ("Tablo", _durumGrid)));
             leftCard.Controls.Add(lblDurum);
 
             var rightCard = new PanelControl { Dock = DockStyle.Fill, Padding = new Padding(12) };
             UiTheme.StyleCard(rightCard);
-            var lblRest = new LabelControl { Text = "Restoran Bazında Ciro", Font = UiTheme.FontSubtitle, ForeColor = UiTheme.TextDark, Dock = DockStyle.Top, Padding = new Padding(4, 0, 0, 8) };
-            rightCard.Controls.Add(_restGrid);
+            var lblRest = new LabelControl { Text = "Ciro Analizi", Font = UiTheme.FontSubtitle, ForeColor = UiTheme.TextDark, Dock = DockStyle.Top, Padding = new Padding(4, 0, 0, 8) };
+            rightCard.Controls.Add(TabKur(("Restoran Bazında", _restChart), ("Son 14 Gün", _gunlukChart), ("Tablo", _restGrid)));
             rightCard.Controls.Add(lblRest);
 
             split.Controls.Add(leftCard, 0, 0);
@@ -107,9 +132,28 @@ namespace YemekSiparis.UI
             Load += async (_, _) => await YukleAsync();
         }
 
+        private static XtraTabControl TabKur(params (string Baslik, Control Icerik)[] sayfalar)
+        {
+            var tab = new XtraTabControl { Dock = DockStyle.Fill };
+            foreach (var (baslik, icerik) in sayfalar)
+            {
+                var sayfa = new XtraTabPage { Text = baslik };
+                icerik.Dock = DockStyle.Fill;
+                sayfa.Controls.Add(icerik);
+                tab.TabPages.Add(sayfa);
+            }
+            return tab;
+        }
+
         private void KartEkle(string baslik)
         {
-            var panel = new PanelControl { Width = 176, Height = 86, Margin = new Padding(0, 0, 12, 0), BackColor = Color.White };
+            var kolon = _kartlar.Controls.Count;
+            var panel = new PanelControl
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, kolon == KartSayisi - 1 ? 0 : 12, 0),
+                BackColor = Color.White
+            };
             UiTheme.StyleCard(panel);
 
             var serit = new Panel
@@ -135,7 +179,7 @@ namespace YemekSiparis.UI
             };
 
             panel.Controls.AddRange(new Control[] { deger, etiket, serit });
-            _kartlar.Controls.Add(panel);
+            _kartlar.Controls.Add(panel, kolon, 0);
             _degerler[baslik] = deger;
         }
 
@@ -161,6 +205,8 @@ namespace YemekSiparis.UI
                 _restView.Columns["Ciro"].DisplayFormat.FormatType = FormatType.Numeric;
                 _restView.Columns["Ciro"].DisplayFormat.FormatString = "C2";
                 _restView.BestFitColumns();
+
+                GrafikleriDoldur(s);
             }
             catch (Exception ex)
             {
@@ -168,12 +214,41 @@ namespace YemekSiparis.UI
             }
         }
 
+        private void GrafikleriDoldur(DashboardStats s)
+        {
+            var durum = new Series("Durum", ViewType.Doughnut);
+            foreach (var kv in s.DurumDagilimi.Where(kv => kv.Value > 0))
+                durum.Points.Add(new SeriesPoint(OrdersPage.DurumMetni(kv.Key), kv.Value));
+            durum.Label.TextPattern = "{A}: {V}";
+            _durumChart.Series.Clear();
+            _durumChart.Series.Add(durum);
+            _durumChart.Legend.Visibility = DefaultBoolean.True;
+
+            var rest = new Series("Ciro", ViewType.Bar);
+            foreach (var r in s.Restoranlar)
+                rest.Points.Add(new SeriesPoint(r.Restoran, (double)r.Ciro));
+            rest.View.Color = UiTheme.PrimaryOrange;
+            rest.LabelsVisibility = DefaultBoolean.True;
+            rest.Label.TextPattern = "{V:N0} ₺";
+            _restChart.Series.Clear();
+            _restChart.Series.Add(rest);
+            _restChart.Legend.Visibility = DefaultBoolean.False;
+
+            var gunluk = new Series("Günlük ciro", ViewType.Line);
+            foreach (var g in s.Gunluk)
+                gunluk.Points.Add(new SeriesPoint(g.Gun, (double)g.Ciro));
+            gunluk.View.Color = UiTheme.PrimaryOrange;
+            ((LineSeriesView)gunluk.View).MarkerVisibility = DefaultBoolean.True;
+            _gunlukChart.Series.Clear();
+            _gunlukChart.Series.Add(gunluk);
+            _gunlukChart.Legend.Visibility = DefaultBoolean.False;
+        }
+
         private void RaporGoster()
         {
             if (_stats == null)
             {
-                XtraMessageBox.Show("Veriler henüz yüklenmedi. Önce 'Yenile'ye basın.", "Bilgi",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                XtraMessageBox.Show("Veriler henüz yüklenmedi. Önce 'Yenile'ye basın.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             using var rapor = new RevenueReport(_stats);
