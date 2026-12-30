@@ -60,7 +60,6 @@
             // 
             // accordionControlElement1
             // 
-            accordionControlElement1.Expanded = true;
             accordionControlElement1.Name = "accordionControlElement1";
             accordionControlElement1.Text = "Element1";
             // 
