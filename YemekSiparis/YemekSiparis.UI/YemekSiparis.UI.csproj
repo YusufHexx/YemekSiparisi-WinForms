@@ -29,4 +29,10 @@
     <ProjectReference Include="..\YemekSiparis.Domain\YemekSiparis.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Assets\logohex.jpeg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
