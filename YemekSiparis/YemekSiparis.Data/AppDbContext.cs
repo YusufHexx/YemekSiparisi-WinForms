@@ -23,7 +23,6 @@ namespace YemekSiparis.Data
         public DbSet<Review> Reviews => Set<Review>();
         public DbSet<Campaign> Campaigns => Set<Campaign>();
 
-        //Sqlite decimal text olarak tutuyoruz. Sıralama sorunları çıkmasın diye doubleye çevirdik.
         protected override void ConfigureConventions(ModelConfigurationBuilder builder)
         {
             builder.Properties<decimal>().HaveConversion<double>();
@@ -31,7 +30,7 @@ namespace YemekSiparis.Data
 
         protected override void OnModelCreating(ModelBuilder mb)
         {
-            // Kalıtım yerimiz : Tek tablo
+            
             mb.Entity<User>(e =>
             {
                 e.HasDiscriminator<string>("Tip").HasValue<Customer>("Customer").HasValue<Courier>("Courier").HasValue<RestaurantOwner>("RestaurantOwner").HasValue<Admin>("Admin");

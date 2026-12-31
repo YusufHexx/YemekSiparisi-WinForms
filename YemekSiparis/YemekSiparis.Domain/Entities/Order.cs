@@ -22,8 +22,8 @@ namespace YemekSiparis.Domain.Entities
         public Courier? Courier { get; set; }
         public int AddressId { get; set; }
         public Address Address { get; set; } = null;
-        
-        public DateTime Tarih { get; private set; }
+
+        public DateTime Tarih { get; private set; } = DateTime.Now;
         public OrderStatus Durum { get; private set; } = OrderStatus.Alindi;
         public decimal IndirimTutari { get; private set; }
         public string? IndirimAciklama { get; private set; }

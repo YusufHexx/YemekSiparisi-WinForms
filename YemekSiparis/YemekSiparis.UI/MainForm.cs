@@ -1,5 +1,6 @@
 ﻿using DevExpress.XtraBars.FluentDesignSystem;
 using DevExpress.XtraBars.Navigation;
+using System.IO;
 using YemekSiparis.Domain.Entities;
 
 namespace YemekSiparis.UI
@@ -18,6 +19,7 @@ namespace YemekSiparis.UI
         }
         private void TasarimiUygula(User user)
         {
+            LogoUygula();
             Text = $"Yemek Sipariş  •  {user.Ad} ({user.Rol})";
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(1024, 640);
@@ -192,5 +194,24 @@ namespace YemekSiparis.UI
             _aktifOge.Appearance.Normal.Options.UseForeColor = true;
             _aktifOge.Appearance.Normal.Options.UseFont = true;
         }
+
+        private void LogoUygula()
+        {
+            var logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "logohex.jpeg");
+            if (!File.Exists(logoPath)) return;
+
+            using var src = Image.FromFile(logoPath);
+            using var bmp = new Bitmap(32, 32);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.DrawImage(src, 0, 0, 32, 32);
+            }
+
+            IconOptions.Image = (Image)bmp.Clone();
+            Icon = Icon.FromHandle(bmp.GetHicon());
+        }
+
     }
 }
