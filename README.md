@@ -85,10 +85,10 @@ Proje bir aylık geliştirme süresi esas alınarak dört haftaya ayrılmıştı
 4. **Hafta:** Yönetici ekranları, arama, test, hata düzeltme ve dokümantasyon.
 
 ## Ekran Görüntüleri
-!(screenshots/login.png)
-!(screenshots/musterianasayfa.png)
-!(screenshots/musterirestoranlar.png)
-!(screenshots/musteri_sepetim.png)
+![Giriş](screenshots/login.png)
+![MüşteriAnaSayfa](screenshots/musterianasayfa.png)
+![MüşteriRestoranlar](screenshots/musterirestoranlar.png)
+![MüsteriSepetim](screenshots/musteri_sepetim.png)
 
 ## Bilinen Geliştirme / Teslim Notları
 
